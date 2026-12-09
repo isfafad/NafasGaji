@@ -1,0 +1,201 @@
+{
+  "@@locale": "id",
+  "appTitle": "NafasGaji",
+  "@appTitle": {
+    "description": "Nama aplikasi"
+  },
+  "accounts": "Akun",
+  "selectAccount": "Pilih Akun",
+  "manageAccounts": "Kelola Akun",
+  "addAccount": "Tambah Akun",
+  "editAccount": "Ubah Akun",
+  "deleteAccount": "Hapus Akun",
+  "accountName": "Nama Akun",
+  "accountNameHint": "Contoh: Gaji Bulanan, Dompet, BCA",
+  "accountNameRequired": "Nama akun wajib diisi",
+  "accountNameDuplicate": "Nama akun sudah digunakan",
+  "initialBalanceOptional": "Saldo Awal (Opsional)",
+  "initialBalanceHelper": "Jika diisi, otomatis dicatat sebagai Cash In awal",
+  "initialBalanceNote": "Saldo Awal",
+  "noAccountsTitle": "Belum Ada Akun Keuangan",
+  "noAccountsSubtitle": "Buat akun uang pertama Anda (misal: Gaji Bulanan atau Kas Harian) untuk mulai mencatat arus kas.",
+  "createFirstAccount": "Buat Akun Pertama",
+  "deleteAccountConfirm": "Hapus akun \"{name}\"? Seluruh transaksi pada akun ini akan ikut terhapus secara permanen.",
+  "@deleteAccountConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashIn": "Cash In",
+  "cashOut": "Cash Out",
+  "date": "Tanggal",
+  "amount": "Total Uang",
+  "amountHint": "Contoh: 2.474.722",
+  "amountRequired": "Nominal wajib diisi",
+  "amountMustBePositive": "Nominal harus lebih dari 0",
+  "category": "Kategori",
+  "selectCategory": "Pilih Kategori",
+  "categoryRequired": "Kategori wajib dipilih",
+  "addCategory": "Tambah Kategori",
+  "editCategory": "Ubah Kategori",
+  "deleteCategory": "Hapus Kategori",
+  "manageCategories": "Kelola Kategori",
+  "categoryName": "Nama Kategori",
+  "categoryNameHint": "Contoh: Kopi, Bonus Proyek",
+  "categoryNameRequired": "Nama kategori wajib diisi",
+  "categoryNameDuplicate": "Kategori sudah ada",
+  "deleteCategoryConfirm": "Hapus kategori \"{name}\"? Transaksi lama yang memakai kategori ini akan otomatis dipindahkan ke \"Lainnya\".",
+  "@deleteCategoryConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemFallbackCategory": "Kategori bawaan (tidak dapat dihapus)",
+  "notes": "Catatan",
+  "notesHint": "Tambahkan keterangan transaksi (opsional)",
+  "saveAndContinue": "Simpan & Lanjut",
+  "saveAndExit": "Simpan & Keluar",
+  "saveChanges": "Simpan Perubahan",
+  "save": "Simpan",
+  "cancel": "Batal",
+  "edit": "Edit",
+  "delete": "Hapus",
+  "close": "Tutup",
+  "addTransaction": "Tambah Transaksi",
+  "editTransaction": "Edit Transaksi",
+  "transactionDetail": "Detail Transaksi",
+  "transactionSaved": "Transaksi berhasil disimpan",
+  "transactionUpdated": "Transaksi berhasil diperbarui",
+  "transactionDeleted": "Transaksi berhasil dihapus",
+  "deleteTransactionConfirm": "Hapus transaksi ini secara permanen?",
+  "totalCashIn": "Total Cash In",
+  "totalCashOut": "Total Cash Out",
+  "balance": "Saldo",
+  "noTransactionsTitle": "Belum Ada Transaksi",
+  "noTransactionsSubtitle": "Tekan tombol Cash In atau Cash Out di atas untuk mulai mencatat.",
+  "charts": "Grafik",
+  "allTime": "Keseluruhan",
+  "weekly": "Mingguan",
+  "monthly": "Bulanan",
+  "byCategory": "Per Kategori",
+  "cashInVsCashOut": "Perbandingan Cash In vs Cash Out",
+  "noChartData": "Belum ada transaksi pada periode ini.",
+  "exportPdf": "Ekspor PDF",
+  "exportPdfTitle": "Ekspor Laporan PDF",
+  "exportScope": "Pilih Periode Laporan",
+  "customRange": "Rentang Tanggal",
+  "startDate": "Tanggal Mulai",
+  "endDate": "Tanggal Selesai",
+  "selectMonth": "Pilih Bulan",
+  "savePdfToFolder": "Simpan PDF ke Folder",
+  "previewAndPrint": "Pratinjau / Cetak",
+  "pdfSavedSuccess": "PDF berhasil disimpan ke: {path}",
+  "@pdfSavedSuccess": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfSaveCancelled": "Penyimpanan PDF dibatalkan",
+  "pdfExportError": "Gagal mengekspor PDF: {error}",
+  "@pdfExportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReportTitle": "Laporan Keuangan - NafasGaji",
+  "pdfPrintedAt": "Dicetak pada",
+  "pdfPeriod": "Periode",
+  "pdfNo": "No",
+  "settings": "Pengaturan",
+  "language": "Bahasa",
+  "indonesian": "Bahasa Indonesia",
+  "english": "English",
+  "appearance": "Tampilan",
+  "darkMode": "Mode Gelap",
+  "lightMode": "Mode Terang",
+  "themeToggleSubtitle": "Ganti antara tema terang dan gelap",
+  "accessibilityNote": "Aplikasi mendukung TalkBack, kontras warna tinggi, dan skala teks sistem.",
+  "semanticsCashInRow": "Pemasukan tanggal {date}, kategori {category}, sebesar {amount}",
+  "@semanticsCashInRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsCashOutRow": "Pengeluaran tanggal {date}, kategori {category}, sebesar {amount}",
+  "@semanticsCashOutRow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsAccountSelector": "Akun aktif {name}. Ketuk untuk mengganti atau mengelola akun.",
+  "@semanticsAccountSelector": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "semanticsPreviousPeriod": "Periode sebelumnya",
+  "semanticsNextPeriod": "Periode berikutnya",
+  "periodWeekLabel": "Minggu {start} - {end}",
+  "@periodWeekLabel": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidDateRange": "Tanggal mulai tidak boleh melebihi tanggal selesai",
+  "colorTag": "Warna Penanda",
+  "weekShort": "M{number}",
+  "@weekShort": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "accountCreated": "Akun berhasil dibuat",
+  "accountUpdated": "Akun berhasil diperbarui",
+  "accountDeleted": "Akun berhasil dihapus",
+  "categoryCreated": "Kategori berhasil ditambahkan",
+  "categoryUpdated": "Kategori berhasil diperbarui",
+  "categoryDeleted": "Kategori berhasil dihapus",
+  "noNotes": "Tanpa catatan",
+  "type": "Tipe",
+  "transactionsCount": "{count} transaksi",
+  "@transactionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
