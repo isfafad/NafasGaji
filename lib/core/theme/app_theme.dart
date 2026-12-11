@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Semantic financial color palette with WCAG AA contrast for Light & Dark modes.
+/// Semantic financial color tokens for Light & Dark modes.
 class FinancialColors extends ThemeExtension<FinancialColors> {
   const FinancialColors({
     required this.cashIn,
@@ -27,29 +27,29 @@ class FinancialColors extends ThemeExtension<FinancialColors> {
   final Color balanceNegative;
 
   static const light = FinancialColors(
-    cashIn: Color(0xFF0B6B41),
+    cashIn: Color(0xFF059669),
     onCashIn: Colors.white,
-    cashInContainer: Color(0xFFD8F3E5),
-    onCashInContainer: Color(0xFF064026),
-    cashOut: Color(0xFFB71C1C),
+    cashInContainer: Color(0xFFECFDF5),
+    onCashInContainer: Color(0xFF065F46),
+    cashOut: Color(0xFFDC2626),
     onCashOut: Colors.white,
-    cashOutContainer: Color(0xFFFDE2E2),
-    onCashOutContainer: Color(0xFF5F1010),
-    balancePositive: Color(0xFF0B6B41),
-    balanceNegative: Color(0xFFB71C1C),
+    cashOutContainer: Color(0xFFFEF2F2),
+    onCashOutContainer: Color(0xFF991B1B),
+    balancePositive: Color(0xFF059669),
+    balanceNegative: Color(0xFFDC2626),
   );
 
   static const dark = FinancialColors(
-    cashIn: Color(0xFF66DF9F),
-    onCashIn: Color(0xFF003820),
-    cashInContainer: Color(0xFF13442D),
-    onCashInContainer: Color(0xFFD4F8E4),
-    cashOut: Color(0xFFFF8A80),
-    onCashOut: Color(0xFF4A0A0A),
-    cashOutContainer: Color(0xFF561B1B),
-    onCashOutContainer: Color(0xFFFFDAD6),
-    balancePositive: Color(0xFF66DF9F),
-    balanceNegative: Color(0xFFFF8A80),
+    cashIn: Color(0xFF34D399),
+    onCashIn: Color(0xFF022C22),
+    cashInContainer: Color(0xFF064E3B),
+    onCashInContainer: Color(0xFFA7F3D0),
+    cashOut: Color(0xFFF87171),
+    onCashOut: Color(0xFF450A0A),
+    cashOutContainer: Color(0xFF7F1D1D),
+    onCashOutContainer: Color(0xFFFECACA),
+    balancePositive: Color(0xFF34D399),
+    balanceNegative: Color(0xFFF87171),
   );
 
   @override
@@ -86,43 +86,52 @@ class FinancialColors extends ThemeExtension<FinancialColors> {
       cashIn: Color.lerp(cashIn, other.cashIn, t)!,
       onCashIn: Color.lerp(onCashIn, other.onCashIn, t)!,
       cashInContainer: Color.lerp(cashInContainer, other.cashInContainer, t)!,
-      onCashInContainer:
-          Color.lerp(onCashInContainer, other.onCashInContainer, t)!,
+      onCashInContainer: Color.lerp(
+        onCashInContainer,
+        other.onCashInContainer,
+        t,
+      )!,
       cashOut: Color.lerp(cashOut, other.cashOut, t)!,
       onCashOut: Color.lerp(onCashOut, other.onCashOut, t)!,
-      cashOutContainer:
-          Color.lerp(cashOutContainer, other.cashOutContainer, t)!,
-      onCashOutContainer:
-          Color.lerp(onCashOutContainer, other.onCashOutContainer, t)!,
+      cashOutContainer: Color.lerp(
+        cashOutContainer,
+        other.cashOutContainer,
+        t,
+      )!,
+      onCashOutContainer: Color.lerp(
+        onCashOutContainer,
+        other.onCashOutContainer,
+        t,
+      )!,
       balancePositive: Color.lerp(balancePositive, other.balancePositive, t)!,
       balanceNegative: Color.lerp(balanceNegative, other.balanceNegative, t)!,
     );
   }
 }
 
-/// Computes a high-contrast foreground color (white or black) for any swatch.
+/// Computes readable foreground color (white or dark) over any swatch.
 Color foregroundForColor(Color background) {
   return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
       ? Colors.white
-      : Colors.black;
+      : const Color(0xFF0F172A);
 }
 
-/// Curated palette for custom category tags & charts.
+/// Curated palette for category tags & charts.
 const List<int> kCategoryColorPalette = <int>[
-  0xFF1B8A5A,
-  0xFF00897B,
-  0xFF1E88E5,
-  0xFF3949AB,
-  0xFF5E35B1,
-  0xFF8E24AA,
-  0xFFD81B60,
-  0xFFE53935,
-  0xFFFB8C00,
-  0xFFF9A825,
-  0xFF7CB342,
-  0xFF00ACC1,
-  0xFF6D4C41,
-  0xFF546E7A,
+  0xFF059669,
+  0xFF0D9488,
+  0xFF0284C7,
+  0xFF2563EB,
+  0xFF4F46E5,
+  0xFF7C3AED,
+  0xFFC026D3,
+  0xFFDB2777,
+  0xFFDC2626,
+  0xFFEA580C,
+  0xFFD97706,
+  0xFF65A30D,
+  0xFF57534E,
+  0xFF475569,
 ];
 
 class AppTheme {
@@ -131,73 +140,160 @@ class AppTheme {
   static const _seedColor = Color(0xFF0F766E);
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.light,
     );
-    return _buildTheme(scheme, FinancialColors.light);
+    final scheme = baseScheme.copyWith(
+      surface: Colors.white,
+      surfaceContainerLowest: Colors.white,
+      surfaceContainerLow: const Color(0xFFF8FAFC),
+      surfaceContainer: const Color(0xFFF1F5F9),
+      surfaceContainerHigh: const Color(0xFFE2E8F0),
+      outlineVariant: const Color(0xFFE2E8F0),
+    );
+    return _buildTheme(
+      scheme: scheme,
+      scaffoldBg: const Color(0xFFF6F8FA),
+      financialColors: FinancialColors.light,
+    );
   }
 
   static ThemeData dark() {
-    final scheme = ColorScheme.fromSeed(
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: _seedColor,
       brightness: Brightness.dark,
     );
-    return _buildTheme(scheme, FinancialColors.dark);
+    final scheme = baseScheme.copyWith(
+      surface: const Color(0xFF1E293B),
+      surfaceContainerLowest: const Color(0xFF0F172A),
+      surfaceContainerLow: const Color(0xFF1E293B),
+      surfaceContainer: const Color(0xFF1E293B),
+      surfaceContainerHigh: const Color(0xFF334155),
+      outlineVariant: const Color(0xFF334155),
+    );
+    return _buildTheme(
+      scheme: scheme,
+      scaffoldBg: const Color(0xFF0F172A),
+      financialColors: FinancialColors.dark,
+    );
   }
 
-  static ThemeData _buildTheme(
-    ColorScheme scheme,
-    FinancialColors financialColors,
-  ) {
+  static ThemeData _buildTheme({
+    required ColorScheme scheme,
+    required Color scaffoldBg,
+    required FinancialColors financialColors,
+  }) {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      scaffoldBackgroundColor: scaffoldBg,
+      visualDensity: VisualDensity.standard,
       extensions: <ThemeExtension<dynamic>>[financialColors],
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 2,
+        scrolledUnderElevation: 0.5,
+        toolbarHeight: 54,
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
+        titleTextStyle: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 62,
+        elevation: 0,
+        backgroundColor: scheme.surface,
+        indicatorColor: scheme.primaryContainer,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11.5,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
+          );
+        }),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
+        color: scheme.surface,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        isDense: true,
         filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        fillColor: scheme.surface,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 14,
+          horizontal: 12,
+          vertical: 10,
+        ),
+        labelStyle: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+        hintStyle: TextStyle(
+          fontSize: 13,
+          color: scheme.onSurfaceVariant.withValues(alpha: 0.65),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          textStyle: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(0, 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          textStyle: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+          ),
+          side: BorderSide(color: scheme.outlineVariant),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
-      iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          minimumSize: const Size(48, 48),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        titleTextStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
     );

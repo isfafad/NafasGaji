@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
-import 'ui/features/ledger/views/ledger_screen.dart';
 import 'ui/features/settings/view_models/settings_view_model.dart';
+import 'ui/features/shell/views/main_shell_screen.dart';
 
 /// Root MaterialApp configured with localization (Indonesian default, English
 /// switchable) and Light/Dark theme toggling via Riverpod MVVM.
@@ -33,7 +33,7 @@ class NafasGajiApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const LedgerScreen(),
+      home: const MainShellScreen(),
     );
   }
 }
