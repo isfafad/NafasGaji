@@ -8,7 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../view_models/accounts_view_model.dart';
 import 'account_form_dialog.dart';
 
-/// Bottom sheet to switch the active financial account or add/edit/delete accounts.
+/// Compact bottom sheet to switch the active financial account or add/edit/delete accounts.
 class AccountSelectorSheet extends ConsumerWidget {
   const AccountSelectorSheet({super.key});
 
@@ -86,30 +86,36 @@ class AccountSelectorSheet extends ConsumerWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
+            Row(
               children: [
-                Semantics(
-                  header: true,
+                Expanded(
                   child: Text(
                     l10n.manageAccounts,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                FilledButton.icon(
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                  ),
                   onPressed: () => _openCreateDialog(context),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.addAccount),
+                  icon: const Icon(Icons.add_rounded, size: 17),
+                  label: Text(
+                    l10n.addAccount,
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
                 ),
               ],
             ),
@@ -127,7 +133,7 @@ class AccountSelectorSheet extends ConsumerWidget {
                 data: (accounts) {
                   if (accounts.isEmpty) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Center(child: Text(l10n.noAccountsTitle)),
                     );
                   }
@@ -145,47 +151,41 @@ class AccountSelectorSheet extends ConsumerWidget {
                       return Card(
                         color: isSelected
                             ? theme.colorScheme.primaryContainer
-                                .withValues(alpha: 0.45)
+                                .withValues(alpha: 0.4)
                             : null,
                         child: ListTile(
-                          selected: isSelected,
+                          dense: true,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
+                            horizontal: 12,
+                            vertical: 4,
                           ),
                           leading: Icon(
                             isSelected
-                                ? Icons.check_circle
+                                ? Icons.check_circle_rounded
                                 : Icons.account_balance_wallet_outlined,
+                            size: 20,
                             color: isSelected
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.onSurfaceVariant,
                           ),
                           title: Text(
                             item.account.name,
-                            style: theme.textTheme.titleMedium?.copyWith(
+                            style: TextStyle(
+                              fontSize: 13.5,
                               fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.w500,
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
                             ),
                           ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${l10n.balance}: $balanceText',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: item.balance >= 0
-                                      ? financialColors.balancePositive
-                                      : financialColors.balanceNegative,
-                                ),
-                              ),
-                              Text(
-                                l10n.transactionsCount(item.transactionCount),
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
+                          subtitle: Text(
+                            '${l10n.balance}: $balanceText • ${l10n.transactionsCount(item.transactionCount)}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: item.balance >= 0
+                                  ? financialColors.balancePositive
+                                  : financialColors.balanceNegative,
+                            ),
                           ),
                           onTap: () async {
                             await ref
@@ -199,17 +199,19 @@ class AccountSelectorSheet extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                tooltip:
-                                    '${l10n.editAccount}: ${item.account.name}',
-                                icon: const Icon(Icons.edit_outlined),
+                                visualDensity: VisualDensity.compact,
+                                tooltip: l10n.editAccount,
+                                icon:
+                                    const Icon(Icons.edit_outlined, size: 18),
                                 onPressed: () =>
                                     _openEditDialog(context, item.account),
                               ),
                               IconButton(
-                                tooltip:
-                                    '${l10n.deleteAccount}: ${item.account.name}',
+                                visualDensity: VisualDensity.compact,
+                                tooltip: l10n.deleteAccount,
                                 icon: Icon(
-                                  Icons.delete_outline,
+                                  Icons.delete_outline_rounded,
+                                  size: 18,
                                   color: theme.colorScheme.error,
                                 ),
                                 onPressed: () =>
