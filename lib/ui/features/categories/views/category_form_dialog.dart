@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -6,7 +7,7 @@ import '../../../../domain/models/category_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../view_models/categories_view_model.dart';
 
-/// Modal dialog for creating or editing a Cash In / Cash Out category manually.
+/// Compact modal dialog for creating or editing a Uang Masuk / Uang Keluar category.
 class CategoryFormDialog extends ConsumerStatefulWidget {
   const CategoryFormDialog({
     super.key,
@@ -39,7 +40,7 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
     _selectedColor = widget.existingCategory?.colorValue ??
         (widget.type == TransactionType.cashIn
             ? kCategoryColorPalette.first
-            : kCategoryColorPalette[7]);
+            : kCategoryColorPalette[8]);
   }
 
   @override
@@ -107,6 +108,7 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final typeLabel =
         widget.type == TransactionType.cashIn ? l10n.cashIn : l10n.cashOut;
 
@@ -124,13 +126,13 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
               TextFormField(
                 controller: _nameController,
                 autofocus: true,
-                maxLength: 50,
+                inputFormatters: [LengthLimitingTextInputFormatter(50)],
                 textCapitalization: TextCapitalization.words,
+                style: const TextStyle(fontSize: 13.5),
                 decoration: InputDecoration(
                   labelText: l10n.categoryName,
                   hintText: l10n.categoryNameHint,
                   errorText: _duplicateError,
-                  prefixIcon: const Icon(Icons.label_outline),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -143,57 +145,45 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
               const SizedBox(height: 12),
               Text(
                 l10n.colorTag,
-                style: Theme.of(context).textTheme.labelLarge,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: List<Widget>.generate(kCategoryColorPalette.length,
-                    (index) {
-                  final colorHex = kCategoryColorPalette[index];
+                spacing: 8,
+                runSpacing: 8,
+                children: kCategoryColorPalette.map((colorHex) {
                   final swatchColor = Color(colorHex);
                   final isSelected = _selectedColor == colorHex;
-                  return Semantics(
-                    button: true,
-                    selected: isSelected,
-                    excludeSemantics: true,
-                    label: '${l10n.colorTag} ${index + 1}',
-                    child: InkWell(
-                      onTap: () => setState(() => _selectedColor = colorHex),
-                      borderRadius: BorderRadius.circular(24),
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: swatchColor,
-                              shape: BoxShape.circle,
-                              border: isSelected
-                                  ? Border.all(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
-                                      width: 3,
-                                    )
-                                  : null,
-                            ),
-                            child: isSelected
-                                ? Icon(
-                                    Icons.check,
-                                    color: foregroundForColor(swatchColor),
-                                    size: 20,
-                                  )
-                                : null,
-                          ),
-                        ),
+                  return InkWell(
+                    onTap: () => setState(() => _selectedColor = colorHex),
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: swatchColor,
+                        shape: BoxShape.circle,
+                        border: isSelected
+                            ? Border.all(
+                                color: theme.colorScheme.onSurface,
+                                width: 2.5,
+                              )
+                            : null,
                       ),
+                      child: isSelected
+                          ? Icon(
+                              Icons.check_rounded,
+                              color: foregroundForColor(swatchColor),
+                              size: 16,
+                            )
+                          : null,
                     ),
                   );
-                }),
+                }).toList(),
               ),
             ],
           ),
@@ -208,8 +198,8 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
           onPressed: _isSubmitting ? null : _submit,
           child: _isSubmitting
               ? const SizedBox(
-                  width: 18,
-                  height: 18,
+                  width: 16,
+                  height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : Text(l10n.save),

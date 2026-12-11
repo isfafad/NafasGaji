@@ -5,17 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/category_localizer.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/models/category_model.dart';
 import '../../../../domain/models/chart_models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../accounts/view_models/accounts_view_model.dart';
-import '../../accounts/views/account_selector_sheet.dart';
+import '../../shell/widgets/account_header_pill.dart';
 import '../view_models/chart_view_model.dart';
 
-/// Analytics screen for the currently selected account with All Time, Weekly,
-/// and Monthly views (Category Donut Chart + Cash In vs Cash Out Bar Chart).
+/// Charts tab inside [MainShellScreen]: displays All Time, Weekly, and Monthly
+/// analytics (Category Donut Chart + Uang Masuk vs Uang Keluar Bar Chart).
 class ChartScreen extends ConsumerWidget {
   const ChartScreen({super.key});
 
@@ -53,376 +54,418 @@ class ChartScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.charts,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (activeAccount != null)
-              Text(
-                activeAccount.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-          ],
-        ),
+        titleSpacing: 14,
+        title: Text(l10n.charts),
         actions: [
           if (activeAccount != null)
-            IconButton(
-              tooltip: l10n.selectAccount,
-              icon: const Icon(Icons.swap_horiz_rounded),
-              onPressed: () {
-                showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) => const AccountSelectorSheet(),
-                );
-              },
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 180),
+                child: AccountHeaderPill(account: activeAccount),
+              ),
             ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: theme.colorScheme.outlineVariant),
+        ),
       ),
-      body: transactionsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
-        data: (transactions) {
-          final analytics = ChartViewModel.computeAnalytics(
-            allTransactions: transactions,
-            period: filter.period,
-            anchorDate: filter.anchorDate,
-            localeCode: localeCode,
-            weekLabelBuilder: l10n.weekShort,
-          );
-
-          final activeSlices =
-              filter.selectedPieType == TransactionType.cashIn
-                  ? analytics.cashInSlices
-                  : analytics.cashOutSlices;
-
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // 1. Period Switcher: All Time | Weekly | Monthly
-              SegmentedButton<ChartPeriod>(
-                segments: [
-                  ButtonSegment(
-                    value: ChartPeriod.allTime,
-                    label: Text(l10n.allTime),
-                  ),
-                  ButtonSegment(
-                    value: ChartPeriod.weekly,
-                    label: Text(l10n.weekly),
-                  ),
-                  ButtonSegment(
-                    value: ChartPeriod.monthly,
-                    label: Text(l10n.monthly),
-                  ),
-                ],
-                selected: {filter.period},
-                onSelectionChanged: (sel) {
-                  if (sel.isNotEmpty) vm.setPeriod(sel.first);
-                },
-              ),
-
-              // 2. Period Navigator (Weekly / Monthly)
-              if (filter.period != ChartPeriod.allTime) ...[
-                const SizedBox(height: 10),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.semanticsPreviousPeriod,
-                          icon: const Icon(Icons.chevron_left),
-                          onPressed: vm.previousPeriod,
-                        ),
-                        Expanded(
-                          child: Text(
-                            _formatPeriodTitle(filter, l10n, localeCode),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.semanticsNextPeriod,
-                          icon: const Icon(Icons.chevron_right),
-                          onPressed: vm.nextPeriod,
-                        ),
-                      ],
-                    ),
-                  ),
+      body: activeAccount == null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l10n.noAccountsTitle,
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                 ),
-              ],
-              const SizedBox(height: 12),
-
-              // 3. Summary Metrics for Selected Period
-              Row(
-                children: [
-                  Expanded(
-                    child: _MetricCard(
-                      label: l10n.totalCashIn,
-                      amount: analytics.totalCashIn,
-                      color: financialColors.cashIn,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _MetricCard(
-                      label: l10n.totalCashOut,
-                      amount: analytics.totalCashOut,
-                      color: financialColors.cashOut,
-                    ),
-                  ),
-                ],
               ),
-              const SizedBox(height: 8),
-              _MetricCard(
-                label: l10n.balance,
-                amount: analytics.balance,
-                color: analytics.balance >= 0
-                    ? financialColors.balancePositive
-                    : financialColors.balanceNegative,
-              ),
-              const SizedBox(height: 16),
+            )
+          : transactionsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, _) => Center(child: Text(err.toString())),
+              data: (transactions) {
+                final analytics = ChartViewModel.computeAnalytics(
+                  allTransactions: transactions,
+                  period: filter.period,
+                  anchorDate: filter.anchorDate,
+                  localeCode: localeCode,
+                  weekLabelBuilder: l10n.weekShort,
+                );
 
-              if (analytics.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.bar_chart_rounded,
-                          size: 48,
-                          color: theme.colorScheme.onSurfaceVariant
-                              .withValues(alpha: 0.5),
+                final activeSlices =
+                    filter.selectedPieType == TransactionType.cashIn
+                        ? analytics.cashInSlices
+                        : analytics.cashOutSlices;
+
+                return ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: [
+                    // 1. Period Switcher: Keseluruhan | Mingguan | Bulanan
+                    SegmentedButton<ChartPeriod>(
+                      showSelectedIcon: false,
+                      style: const ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      segments: [
+                        ButtonSegment(
+                          value: ChartPeriod.allTime,
+                          label: Text(
+                            l10n.allTime,
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.noChartData,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                        ButtonSegment(
+                          value: ChartPeriod.weekly,
+                          label: Text(
+                            l10n.weekly,
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                        ),
+                        ButtonSegment(
+                          value: ChartPeriod.monthly,
+                          label: Text(
+                            l10n.monthly,
+                            style: const TextStyle(fontSize: 12.5),
                           ),
                         ),
                       ],
+                      selected: {filter.period},
+                      onSelectionChanged: (sel) {
+                        if (sel.isNotEmpty) vm.setPeriod(sel.first);
+                      },
                     ),
-                  ),
-                )
-              else ...[
-                // 4. Category Breakdown Donut Chart
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                l10n.byCategory,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
+
+                    // 2. Period Navigator (Weekly / Monthly)
+                    if (filter.period != ChartPeriod.allTime) ...[
+                      const SizedBox(height: 8),
+                      Card(
+                        child: SizedBox(
+                          height: 40,
+                          child: Row(
+                            children: [
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                icon: const Icon(
+                                  Icons.chevron_left_rounded,
+                                  size: 20,
+                                ),
+                                onPressed: vm.previousPeriod,
+                              ),
+                              Expanded(
+                                child: Text(
+                                  _formatPeriodTitle(filter, l10n, localeCode),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                icon: const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 20,
+                                ),
+                                onPressed: vm.nextPeriod,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+
+                    // 3. Compact 3-Column Summary Card for Selected Period
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _PeriodSummaryItem(
+                                label: l10n.totalCashIn,
+                                amount: analytics.totalCashIn,
+                                color: financialColors.cashIn,
+                              ),
                             ),
-                            SegmentedButton<TransactionType>(
-                              showSelectedIcon: false,
-                              segments: [
-                                ButtonSegment(
-                                  value: TransactionType.cashOut,
-                                  label: Text(l10n.cashOut),
-                                ),
-                                ButtonSegment(
-                                  value: TransactionType.cashIn,
-                                  label: Text(l10n.cashIn),
-                                ),
-                              ],
-                              selected: {filter.selectedPieType},
-                              onSelectionChanged: (sel) {
-                                if (sel.isNotEmpty) vm.setPieType(sel.first);
-                              },
+                            Container(
+                              height: 28,
+                              width: 1,
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                            Expanded(
+                              child: _PeriodSummaryItem(
+                                label: l10n.totalCashOut,
+                                amount: analytics.totalCashOut,
+                                color: financialColors.cashOut,
+                              ),
+                            ),
+                            Container(
+                              height: 28,
+                              width: 1,
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                            Expanded(
+                              child: _PeriodSummaryItem(
+                                label: l10n.balance,
+                                amount: analytics.balance,
+                                color: analytics.balance >= 0
+                                    ? financialColors.balancePositive
+                                    : financialColors.balanceNegative,
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
-                        if (activeSlices.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 24),
-                            child: Center(
-                              child: Text(
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    if (analytics.isEmpty)
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(28),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.bar_chart_rounded,
+                                size: 40,
+                                color: theme.colorScheme.onSurfaceVariant
+                                    .withValues(alpha: 0.5),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
                                 l10n.noChartData,
-                                style: theme.textTheme.bodyMedium?.copyWith(
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
-                            ),
-                          )
-                        else ...[
-                          SizedBox(
-                            height: 210,
-                            child: ExcludeSemantics(
-                              child: PieChart(
-                                PieChartData(
-                                  sectionsSpace: 2,
-                                  centerSpaceRadius: 46,
-                                  sections: activeSlices.map((slice) {
-                                    final sliceColor =
-                                        Color(slice.category.colorValue);
-                                    return PieChartSectionData(
-                                      color: sliceColor,
-                                      value: slice.totalAmount.toDouble(),
-                                      radius: 54,
-                                      title: slice.percentage >= 8
-                                          ? '${slice.percentage.toStringAsFixed(0)}%'
-                                          : '',
-                                      titleStyle: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: foregroundForColor(sliceColor),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
+                            ],
                           ),
-                          const SizedBox(height: 16),
-                          ...activeSlices.map((slice) {
-                            final amountStr = CurrencyFormatter.formatRupiah(
-                              slice.totalAmount,
-                            );
-                            final pctStr =
-                                '${slice.percentage.toStringAsFixed(1)}%';
-                            return Semantics(
-                              excludeSemantics: true,
-                              label:
-                                  '${slice.category.name}: $amountStr ($pctStr)',
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 5),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: BoxDecoration(
-                                        color: Color(slice.category.colorValue),
-                                        shape: BoxShape.circle,
+                        ),
+                      )
+                    else ...[
+                      // 4. Category Breakdown Donut Chart
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      l10n.byCategory,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        slice.category.name,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodyMedium,
-                                      ),
+                                  ),
+                                  SegmentedButton<TransactionType>(
+                                    showSelectedIcon: false,
+                                    style: const ButtonStyle(
+                                      visualDensity: VisualDensity.compact,
                                     ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        '$amountStr ($pctStr)',
-                                        textAlign: TextAlign.right,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                          fontWeight: FontWeight.w600,
+                                    segments: [
+                                      ButtonSegment(
+                                        value: TransactionType.cashOut,
+                                        label: Text(
+                                          l10n.cashOut,
+                                          style: const TextStyle(fontSize: 11.5),
                                         ),
                                       ),
+                                      ButtonSegment(
+                                        value: TransactionType.cashIn,
+                                        label: Text(
+                                          l10n.cashIn,
+                                          style: const TextStyle(fontSize: 11.5),
+                                        ),
+                                      ),
+                                    ],
+                                    selected: {filter.selectedPieType},
+                                    onSelectionChanged: (sel) {
+                                      if (sel.isNotEmpty) {
+                                        vm.setPieType(sel.first);
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              if (activeSlices.isEmpty)
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 20),
+                                  child: Center(
+                                    child: Text(
+                                      l10n.noChartData,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
                                     ),
-                                  ],
+                                  ),
+                                )
+                              else ...[
+                                SizedBox(
+                                  height: 185,
+                                  child: PieChart(
+                                    PieChartData(
+                                      sectionsSpace: 2,
+                                      centerSpaceRadius: 42,
+                                      sections: activeSlices.map((slice) {
+                                        final sliceColor =
+                                            Color(slice.category.colorValue);
+                                        return PieChartSectionData(
+                                          color: sliceColor,
+                                          value: slice.totalAmount.toDouble(),
+                                          radius: 48,
+                                          title: slice.percentage >= 8
+                                              ? '${slice.percentage.toStringAsFixed(0)}%'
+                                              : '',
+                                          titleStyle: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color:
+                                                foregroundForColor(sliceColor),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ...activeSlices.map((slice) {
+                                  final catName = CategoryLocalizer.displayName(
+                                    slice.category.name,
+                                    localeCode,
+                                  );
+                                  final amountStr =
+                                      CurrencyFormatter.formatRupiah(
+                                    slice.totalAmount,
+                                  );
+                                  final pctStr =
+                                      '${slice.percentage.toStringAsFixed(1)}%';
+                                  return Padding(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 4),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 10,
+                                          height: 10,
+                                          decoration: BoxDecoration(
+                                            color: Color(
+                                              slice.category.colorValue,
+                                            ),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            catName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style:
+                                                const TextStyle(fontSize: 12.5),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          amountStr,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        SizedBox(
+                                          width: 44,
+                                          child: Text(
+                                            pctStr,
+                                            textAlign: TextAlign.right,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              color: theme.colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // 5. Uang Masuk vs Uang Keluar Grouped Bar Chart
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                l10n.cashInVsCashOut,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            );
-                          }),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // 5. Cash In vs Cash Out Grouped Bar Chart
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            l10n.cashInVsCashOut,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  _LegendDot(
+                                    color: financialColors.cashIn,
+                                    label: l10n.cashIn,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  _LegendDot(
+                                    color: financialColors.cashOut,
+                                    label: l10n.cashOut,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                height: 200,
+                                child: _ComparisonBarChart(
+                                  bars: analytics.comparisonBars,
+                                  cashInColor: financialColors.cashIn,
+                                  cashOutColor: financialColors.cashOut,
+                                  cashInLabel: l10n.cashIn,
+                                  cashOutLabel: l10n.cashOut,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 16,
-                          runSpacing: 8,
-                          children: [
-                            _LegendChip(
-                              color: financialColors.cashIn,
-                              icon: Icons.arrow_downward_rounded,
-                              label: l10n.cashIn,
-                            ),
-                            _LegendChip(
-                              color: financialColors.cashOut,
-                              icon: Icons.arrow_upward_rounded,
-                              label: l10n.cashOut,
-                              outlined: true,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        SizedBox(
-                          height: 230,
-                          child: _ComparisonBarChart(
-                            bars: analytics.comparisonBars,
-                            cashInColor: financialColors.cashIn,
-                            cashOutColor: financialColors.cashOut,
-                            cashInLabel: l10n.cashIn,
-                            cashOutLabel: l10n.cashOut,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
+                      ),
+                    ],
+                  ],
+                );
+              },
+            ),
     );
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
+class _PeriodSummaryItem extends StatelessWidget {
+  const _PeriodSummaryItem({
     required this.label,
     required this.amount,
     required this.color,
@@ -435,55 +478,46 @@ class _MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final formatted = CurrencyFormatter.formatRupiah(amount);
-    return Semantics(
-      container: true,
-      excludeSemantics: true,
-      label: '$label: $formatted',
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  formatted,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                ),
-              ),
-            ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 10.5,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              CurrencyFormatter.formatRupiah(amount),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _LegendChip extends StatelessWidget {
-  const _LegendChip({
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({
     required this.color,
-    required this.icon,
     required this.label,
-    this.outlined = false,
   });
 
   final Color color;
-  final IconData icon;
   final String label;
-  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
@@ -491,18 +525,21 @@ class _LegendChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 14,
-          height: 14,
+          width: 10,
+          height: 10,
           decoration: BoxDecoration(
-            color: outlined ? color.withValues(alpha: 0.25) : color,
-            border: outlined ? Border.all(color: color, width: 2) : null,
+            color: color,
             borderRadius: BorderRadius.circular(3),
           ),
         ),
-        const SizedBox(width: 4),
-        Icon(icon, size: 14, color: color),
-        const SizedBox(width: 4),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -532,118 +569,114 @@ class _ComparisonBarChart extends StatelessWidget {
     }
     final maxY = maxVal == 0 ? 100.0 : (maxVal * 1.2);
 
-    final semanticsSummary = bars
-        .where((b) => b.cashIn > 0 || b.cashOut > 0)
-        .map(
-          (b) =>
-              '${b.label}: $cashInLabel ${CurrencyFormatter.formatRupiah(b.cashIn)}, '
-              '$cashOutLabel ${CurrencyFormatter.formatRupiah(b.cashOut)}',
-        )
-        .join('. ');
-
-    return Semantics(
-      label: semanticsSummary.isEmpty
-          ? '$cashInLabel vs $cashOutLabel'
-          : semanticsSummary,
-      excludeSemantics: true,
-      child: BarChart(
-        BarChartData(
-          maxY: maxY,
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) => FlLine(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-              strokeWidth: 0.8,
-            ),
+    return BarChart(
+      BarChartData(
+        maxY: maxY,
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (_) => FlLine(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+            strokeWidth: 0.8,
           ),
-          borderData: FlBorderData(show: false),
-          barTouchData: BarTouchData(
-            touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => theme.colorScheme.inverseSurface,
-              getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                final seriesName = rodIndex == 0 ? cashInLabel : cashOutLabel;
-                final value = rod.toY.round();
-                return BarTooltipItem(
-                  '$seriesName\n${CurrencyFormatter.formatRupiah(value)}',
-                  TextStyle(
-                    color: theme.colorScheme.onInverseSurface,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+        ),
+        borderData: FlBorderData(show: false),
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipColor: (_) => theme.colorScheme.inverseSurface,
+            getTooltipItem: (group, groupIndex, rod, rodIndex) {
+              final seriesName = rodIndex == 0 ? cashInLabel : cashOutLabel;
+              final value = rod.toY.round();
+              return BarTooltipItem(
+                '$seriesName\n${CurrencyFormatter.formatRupiah(value)}',
+                TextStyle(
+                  color: theme.colorScheme.onInverseSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11.5,
+                ),
+              );
+            },
+          ),
+        ),
+        titlesData: FlTitlesData(
+          topTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 44,
+              getTitlesWidget: (value, meta) {
+                if (value == 0) {
+                  return Text(
+                    '0',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  );
+                }
+                return Text(
+                  _compactAmount(value),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 );
               },
             ),
           ),
-          titlesData: FlTitlesData(
-            topTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 52,
-                getTitlesWidget: (value, meta) {
-                  if (value == 0) {
-                    return Text('0', style: theme.textTheme.labelSmall);
-                  }
-                  return Text(
-                    _compactAmount(value),
-                    style: theme.textTheme.labelSmall,
-                  );
-                },
-              ),
-            ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 36,
-                getTitlesWidget: (value, meta) {
-                  final idx = value.toInt();
-                  if (idx < 0 || idx >= bars.length) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      bars[idx].label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall,
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 26,
+              getTitlesWidget: (value, meta) {
+                final idx = value.toInt();
+                if (idx < 0 || idx >= bars.length) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    bars[idx].label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              },
             ),
           ),
-          barGroups: List<BarChartGroupData>.generate(bars.length, (index) {
-            final item = bars[index];
-            return BarChartGroupData(
-              x: index,
-              barsSpace: 4,
-              barRods: [
-                BarChartRodData(
-                  toY: item.cashIn.toDouble(),
-                  color: cashInColor,
-                  width: 10,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(4),
-                  ),
-                ),
-                BarChartRodData(
-                  toY: item.cashOut.toDouble(),
-                  color: cashOutColor.withValues(alpha: 0.72),
-                  borderSide: BorderSide(color: cashOutColor, width: 1.5),
-                  width: 10,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(4),
-                  ),
-                ),
-              ],
-            );
-          }),
         ),
+        barGroups: List<BarChartGroupData>.generate(bars.length, (index) {
+          final item = bars[index];
+          return BarChartGroupData(
+            x: index,
+            barsSpace: 4,
+            barRods: [
+              BarChartRodData(
+                toY: item.cashIn.toDouble(),
+                color: cashInColor,
+                width: 9,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(3),
+                ),
+              ),
+              BarChartRodData(
+                toY: item.cashOut.toDouble(),
+                color: cashOutColor,
+                width: 9,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(3),
+                ),
+              ),
+            ],
+          );
+        }),
       ),
     );
   }

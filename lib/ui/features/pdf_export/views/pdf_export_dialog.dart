@@ -7,8 +7,8 @@ import '../../../../domain/models/account_model.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../view_models/pdf_export_view_model.dart';
 
-/// Modal dialog allowing the user to pick the report date scope and either save
-/// the PDF manually to a folder (Android SAF) or open print preview.
+/// Compact modal dialog allowing the user to pick the report date scope and
+/// either save the PDF manually to a folder (Android SAF) or open print preview.
 class PdfExportDialog extends ConsumerStatefulWidget {
   const PdfExportDialog({
     super.key,
@@ -187,22 +187,30 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
           children: [
             Text(
               '${l10n.accounts}: ${widget.account.name}',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Text(
               l10n.exportScope,
-              style: theme.textTheme.labelLarge,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 6,
+              runSpacing: 6,
               children: [
                 ChoiceChip(
-                  label: Text(l10n.allTime),
+                  label: Text(
+                    l10n.allTime,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   selected: _scope == PdfExportScope.allTime,
                   onSelected: (_) => setState(() {
                     _scope = PdfExportScope.allTime;
@@ -210,7 +218,10 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
                   }),
                 ),
                 ChoiceChip(
-                  label: Text(l10n.monthly),
+                  label: Text(
+                    l10n.monthly,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   selected: _scope == PdfExportScope.monthly,
                   onSelected: (_) => setState(() {
                     _scope = PdfExportScope.monthly;
@@ -218,7 +229,10 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
                   }),
                 ),
                 ChoiceChip(
-                  label: Text(l10n.customRange),
+                  label: Text(
+                    l10n.customRange,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   selected: _scope == PdfExportScope.customRange,
                   onSelected: (_) => setState(() {
                     _scope = PdfExportScope.customRange;
@@ -228,13 +242,12 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
               ],
             ),
             if (_scope == PdfExportScope.monthly) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    tooltip: l10n.semanticsPreviousPeriod,
-                    icon: const Icon(Icons.chevron_left),
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.chevron_left_rounded),
                     onPressed: () {
                       setState(() {
                         _selectedMonth = DateTime(
@@ -249,14 +262,15 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
                     child: Text(
                       DateFormatter.formatMonthYear(_selectedMonth, localeCode),
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: l10n.semanticsNextPeriod,
-                    icon: const Icon(Icons.chevron_right),
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.chevron_right_rounded),
                     onPressed: () {
                       setState(() {
                         _selectedMonth = DateTime(
@@ -271,29 +285,31 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
               ),
             ],
             if (_scope == PdfExportScope.customRange) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => _pickCustomDate(isStart: true),
-                icon: const Icon(Icons.date_range_outlined),
+                icon: const Icon(Icons.date_range_outlined, size: 16),
                 label: Text(
                   '${l10n.startDate}: ${DateFormatter.formatShortDate(_customStart, localeCode)}',
+                  style: const TextStyle(fontSize: 12.5),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               OutlinedButton.icon(
                 onPressed: () => _pickCustomDate(isStart: false),
-                icon: const Icon(Icons.date_range_outlined),
+                icon: const Icon(Icons.date_range_outlined, size: 16),
                 label: Text(
                   '${l10n.endDate}: ${DateFormatter.formatShortDate(_customEnd, localeCode)}',
+                  style: const TextStyle(fontSize: 12.5),
                 ),
               ),
               if (_rangeError != null) ...[
-                const SizedBox(height: 8),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    _rangeError!,
-                    style: TextStyle(color: theme.colorScheme.error),
+                const SizedBox(height: 6),
+                Text(
+                  _rangeError!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.colorScheme.error,
                   ),
                 ),
               ],
@@ -308,18 +324,18 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
         ),
         OutlinedButton.icon(
           onPressed: isExporting ? null : _previewAndPrint,
-          icon: const Icon(Icons.print_outlined, size: 18),
+          icon: const Icon(Icons.print_outlined, size: 16),
           label: Text(l10n.previewAndPrint),
         ),
         FilledButton.icon(
           onPressed: isExporting ? null : _saveToFolder,
           icon: isExporting
               ? const SizedBox(
-                  width: 16,
-                  height: 16,
+                  width: 15,
+                  height: 15,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.folder_outlined, size: 18),
+              : const Icon(Icons.folder_outlined, size: 16),
           label: Text(l10n.savePdfToFolder),
         ),
       ],

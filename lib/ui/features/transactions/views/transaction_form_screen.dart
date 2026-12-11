@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/category_localizer.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/models/category_model.dart';
@@ -11,12 +13,8 @@ import '../../categories/view_models/categories_view_model.dart';
 import '../../categories/views/category_form_dialog.dart';
 import '../view_models/transaction_form_view_model.dart';
 
-/// Unified Cash In / Cash Out form with a top switch tab.
-///
-/// - Create mode: provides both **Save & Continue** (keeps form open and clears
-///   amount/notes for rapid entry) and **Save & Exit** (returns to ledger).
-/// - Edit mode: pre-populates all fields of [existingTransaction] and provides
-///   **Save Changes** and **Delete**.
+/// Compact, sleek unified Uang Masuk / Uang Keluar (Cash In / Cash Out) form
+/// with a top segmented switch tab.
 class TransactionFormScreen extends ConsumerStatefulWidget {
   const TransactionFormScreen({
     super.key,
@@ -221,36 +219,47 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen>
     final isSaving = ref.watch(transactionFormViewModelProvider);
     final categoriesAsync = ref.watch(categoriesByTypeProvider(_activeType));
 
-    final accentColor = _activeType == TransactionType.cashIn
-        ? financialColors.cashIn
-        : financialColors.cashOut;
-    final onAccentColor = _activeType == TransactionType.cashIn
-        ? financialColors.onCashIn
-        : financialColors.onCashOut;
-    final accentContainer = _activeType == TransactionType.cashIn
+    final isCashIn = _activeType == TransactionType.cashIn;
+    final accentColor =
+        isCashIn ? financialColors.cashIn : financialColors.cashOut;
+    final onAccentColor =
+        isCashIn ? financialColors.onCashIn : financialColors.onCashOut;
+    final accentContainer = isCashIn
         ? financialColors.cashInContainer
         : financialColors.cashOutContainer;
-    final onAccentContainer = _activeType == TransactionType.cashIn
+    final onAccentContainer = isCashIn
         ? financialColors.onCashInContainer
         : financialColors.onCashOutContainer;
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+        titleSpacing: 4,
+        title: Row(
           children: [
-            Text(
-              widget.isEditing ? l10n.editTransaction : l10n.addTransaction,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Flexible(
+              child: Text(
+                widget.isEditing ? l10n.editTransaction : l10n.addTransaction,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            Text(
-              widget.accountName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Text(
+                widget.accountName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -259,293 +268,402 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen>
           if (widget.isEditing)
             IconButton(
               tooltip: l10n.delete,
-              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                size: 20,
+                color: theme.colorScheme.error,
+              ),
               onPressed: isSaving ? null : _confirmDelete,
             ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(58),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                indicator: BoxDecoration(
-                  color: accentContainer,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: accentColor, width: 1.5),
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(12),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Compact Switch Tab: Uang Masuk | Uang Keluar
+                    Container(
+                      height: 38,
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: TabBar(
+                        controller: _tabController,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        dividerColor: Colors.transparent,
+                        indicator: BoxDecoration(
+                          color: accentContainer,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: accentColor.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        labelColor: onAccentContainer,
+                        unselectedLabelColor:
+                            theme.colorScheme.onSurfaceVariant,
+                        labelStyle: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        unselectedLabelStyle: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        tabs: [
+                          Tab(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.add_rounded, size: 16),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    l10n.cashIn,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Tab(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.remove_rounded, size: 16),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    l10n.cashOut,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // 1. Tanggal (Compact single-line picker)
+                    _FieldLabel(text: l10n.date),
+                    const SizedBox(height: 5),
+                    InkWell(
+                      onTap: _pickDate,
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 16,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                DateFormatter.formatFullDate(
+                                  _selectedDate,
+                                  localeCode,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.unfold_more_rounded,
+                              size: 17,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // 2. Total Uang (Proportional, crisp Rupiah input)
+                    _FieldLabel(text: l10n.amount),
+                    const SizedBox(height: 5),
+                    TextFormField(
+                      controller: _amountController,
+                      focusNode: _amountFocusNode,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: const [RupiahInputFormatter()],
+                      textInputAction: TextInputAction.next,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: accentColor,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: l10n.amountHint,
+                        fillColor: theme.colorScheme.surfaceContainerLow,
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.only(left: 12, right: 6),
+                          child: Text(
+                            'Rp.',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: accentColor,
+                            ),
+                          ),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 0,
+                          minHeight: 0,
+                        ),
+                      ),
+                      validator: (value) {
+                        final parsed =
+                            CurrencyFormatter.parseRupiah(value ?? '');
+                        if (parsed == null) return l10n.amountRequired;
+                        if (parsed <= 0) return l10n.amountMustBePositive;
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // 3. Kategori + Inline "+ Tambah" link
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _FieldLabel(text: l10n.category),
+                        InkWell(
+                          onTap: isSaving ? null : _openAddCategoryDialog,
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 2,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.add_rounded,
+                                  size: 15,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  l10n.addCategoryShort,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    categoriesAsync.when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (err, _) => Text(err.toString()),
+                      data: (categories) {
+                        final validIds = categories.map((c) => c.id).toSet();
+                        if (_selectedCategoryId == null ||
+                            !validIds.contains(_selectedCategoryId)) {
+                          if (categories.isNotEmpty) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted &&
+                                  (_selectedCategoryId == null ||
+                                      !validIds
+                                          .contains(_selectedCategoryId))) {
+                                setState(() {
+                                  _selectedCategoryId = categories.first.id;
+                                });
+                              }
+                            });
+                          }
+                        }
+
+                        final currentVal = validIds.contains(_selectedCategoryId)
+                            ? _selectedCategoryId
+                            : (categories.isNotEmpty
+                                ? categories.first.id
+                                : null);
+
+                        return DropdownButtonFormField<int>(
+                          initialValue: currentVal,
+                          isExpanded: true,
+                          isDense: true,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          decoration: InputDecoration(
+                            fillColor: theme.colorScheme.surfaceContainerLow,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
+                            ),
+                          ),
+                          items: categories.map((cat) {
+                            final label = CategoryLocalizer.displayName(
+                              cat.name,
+                              localeCode,
+                            );
+                            return DropdownMenuItem<int>(
+                              value: cat.id,
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 9,
+                                    height: 9,
+                                    decoration: BoxDecoration(
+                                      color: Color(cat.colorValue),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      label,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setState(() => _selectedCategoryId = value);
+                          },
+                          validator: (value) {
+                            if (value == null) return l10n.categoryRequired;
+                            return null;
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // 4. Catatan (Compact 1-2 lines, no character counter bloat)
+                    _FieldLabel(text: l10n.notesOptional),
+                    const SizedBox(height: 5),
+                    TextFormField(
+                      controller: _notesController,
+                      minLines: 1,
+                      maxLines: 2,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(250),
+                      ],
+                      textCapitalization: TextCapitalization.sentences,
+                      style: const TextStyle(fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: l10n.notesHint,
+                        fillColor: theme.colorScheme.surfaceContainerLow,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 5. Action Buttons
+                    if (widget.isEditing)
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: accentColor,
+                          foregroundColor: onAccentColor,
+                        ),
+                        onPressed: isSaving
+                            ? null
+                            : () => _save(continueAfterSave: false),
+                        icon: const Icon(Icons.check_rounded, size: 18),
+                        label: Text(l10n.saveChanges),
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: isSaving
+                                  ? null
+                                  : () => _save(continueAfterSave: true),
+                              child: Text(
+                                l10n.saveAndContinue,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12.5),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: accentColor,
+                                foregroundColor: onAccentColor,
+                              ),
+                              onPressed: isSaving
+                                  ? null
+                                  : () => _save(continueAfterSave: false),
+                              child: Text(
+                                l10n.saveAndExit,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 12.5),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
                 ),
-                labelColor: onAccentContainer,
-                unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-                labelStyle: const TextStyle(fontWeight: FontWeight.bold),
-                tabs: [
-                  Tab(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.add_circle_outline, size: 18),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            l10n.cashIn,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Tab(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.remove_circle_outline, size: 18),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            l10n.cashOut,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ),
             ),
           ),
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. Date Field
-                Semantics(
-                  button: true,
-                  excludeSemantics: true,
-                  label:
-                      '${l10n.date}: ${DateFormatter.formatFullDate(_selectedDate, localeCode)}',
-                  child: InkWell(
-                    onTap: _pickDate,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l10n.date,
-                        prefixIcon: const Icon(Icons.calendar_today_outlined),
-                        suffixIcon: const Icon(Icons.arrow_drop_down),
-                      ),
-                      child: Text(
-                        DateFormatter.formatFullDate(_selectedDate, localeCode),
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
+    );
+  }
+}
 
-                // 2. Amount Field
-                TextFormField(
-                  controller: _amountController,
-                  focusNode: _amountFocusNode,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: const [RupiahInputFormatter()],
-                  textInputAction: TextInputAction.next,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: accentColor,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: l10n.amount,
-                    hintText: l10n.amountHint,
-                    prefixText: 'Rp.',
-                    prefixStyle: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: accentColor,
-                    ),
-                    prefixIcon: Icon(
-                      _activeType == TransactionType.cashIn
-                          ? Icons.arrow_downward_rounded
-                          : Icons.arrow_upward_rounded,
-                      color: accentColor,
-                    ),
-                  ),
-                  validator: (value) {
-                    final parsed = CurrencyFormatter.parseRupiah(value ?? '');
-                    if (parsed == null) return l10n.amountRequired;
-                    if (parsed <= 0) return l10n.amountMustBePositive;
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({required this.text});
 
-                // 3. Category Selector + Quick Add Manual Category button
-                categoriesAsync.when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (err, _) => Text(err.toString()),
-                  data: (categories) {
-                    // Auto-pick first valid category if none selected yet or type switched.
-                    final validIds = categories.map((c) => c.id).toSet();
-                    if (_selectedCategoryId == null ||
-                        !validIds.contains(_selectedCategoryId)) {
-                      if (categories.isNotEmpty) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted &&
-                              (_selectedCategoryId == null ||
-                                  !validIds.contains(_selectedCategoryId))) {
-                            setState(() {
-                              _selectedCategoryId = categories.first.id;
-                            });
-                          }
-                        });
-                      }
-                    }
+  final String text;
 
-                    final currentVal = validIds.contains(_selectedCategoryId)
-                        ? _selectedCategoryId
-                        : (categories.isNotEmpty ? categories.first.id : null);
-
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<int>(
-                            initialValue: currentVal,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: l10n.category,
-                              prefixIcon: const Icon(Icons.category_outlined),
-                            ),
-                            items: categories.map((cat) {
-                              return DropdownMenuItem<int>(
-                                value: cat.id,
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: BoxDecoration(
-                                        color: Color(cat.colorValue),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Flexible(
-                                      child: Text(
-                                        cat.name,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              setState(() => _selectedCategoryId = value);
-                            },
-                            validator: (value) {
-                              if (value == null) return l10n.categoryRequired;
-                              return null;
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          height: 56,
-                          width: 56,
-                          child: IconButton.outlined(
-                            tooltip: l10n.addCategory,
-                            onPressed: isSaving ? null : _openAddCategoryDialog,
-                            icon: const Icon(Icons.add),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                // 4. Notes Field
-                TextFormField(
-                  controller: _notesController,
-                  maxLines: 3,
-                  maxLength: 250,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.notes,
-                    hintText: l10n.notesHint,
-                    alignLabelWithHint: true,
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.only(bottom: 42),
-                      child: Icon(Icons.notes_outlined),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // 5. Action Buttons
-                if (widget.isEditing) ...[
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: accentColor,
-                      foregroundColor: onAccentColor,
-                    ),
-                    onPressed:
-                        isSaving ? null : () => _save(continueAfterSave: false),
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(l10n.saveChanges),
-                  ),
-                ] else ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: isSaving
-                              ? null
-                              : () => _save(continueAfterSave: true),
-                          icon: const Icon(Icons.add_task_rounded),
-                          label: Text(
-                            l10n.saveAndContinue,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: accentColor,
-                            foregroundColor: onAccentColor,
-                          ),
-                          onPressed: isSaving
-                              ? null
-                              : () => _save(continueAfterSave: false),
-                          icon: const Icon(Icons.save_rounded),
-                          label: Text(
-                            l10n.saveAndExit,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
