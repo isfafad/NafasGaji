@@ -12,13 +12,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get appTitle => 'NafasGaji';
 
   @override
+  String get navHome => 'Beranda';
+
+  @override
+  String get navCharts => 'Grafik';
+
+  @override
+  String get navCategories => 'Kategori';
+
+  @override
+  String get navSettings => 'Pengaturan';
+
+  @override
   String get accounts => 'Akun';
+
+  @override
+  String get activeAccountLabel => 'Akun Aktif';
 
   @override
   String get selectAccount => 'Pilih Akun';
 
   @override
-  String get manageAccounts => 'Kelola Akun';
+  String get manageAccounts => 'Kelola Akun Keuangan';
+
+  @override
+  String get manageAccountsSubtitle =>
+      'Tambah, ganti, ubah nama, atau hapus akun uang';
 
   @override
   String get addAccount => 'Tambah Akun';
@@ -46,7 +65,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get initialBalanceHelper =>
-      'Jika diisi, otomatis dicatat sebagai Cash In awal';
+      'Otomatis dicatat sebagai Uang Masuk awal jika diisi';
 
   @override
   String get initialBalanceNote => 'Saldo Awal';
@@ -67,10 +86,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get cashIn => 'Cash In';
+  String get cashIn => 'Uang Masuk';
 
   @override
-  String get cashOut => 'Cash Out';
+  String get cashOut => 'Uang Keluar';
 
   @override
   String get date => 'Tanggal';
@@ -79,7 +98,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get amount => 'Total Uang';
 
   @override
-  String get amountHint => 'Contoh: 2.474.722';
+  String get amountHint => '2.474.722';
 
   @override
   String get amountRequired => 'Nominal wajib diisi';
@@ -98,6 +117,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get addCategory => 'Tambah Kategori';
+
+  @override
+  String get addCategoryShort => 'Tambah';
 
   @override
   String get editCategory => 'Ubah Kategori';
@@ -132,7 +154,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get notes => 'Catatan';
 
   @override
-  String get notesHint => 'Tambahkan keterangan transaksi (opsional)';
+  String get notesOptional => 'Catatan (Opsional)';
+
+  @override
+  String get notesHint => 'Tulis keterangan singkat...';
 
   @override
   String get saveAndContinue => 'Simpan & Lanjut';
@@ -150,7 +175,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get cancel => 'Batal';
 
   @override
-  String get edit => 'Edit';
+  String get edit => 'Ubah';
 
   @override
   String get delete => 'Hapus';
@@ -162,10 +187,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get addTransaction => 'Tambah Transaksi';
 
   @override
-  String get editTransaction => 'Edit Transaksi';
+  String get editTransaction => 'Ubah Transaksi';
 
   @override
-  String get transactionDetail => 'Detail Transaksi';
+  String get transactionDetail => 'Rincian Transaksi';
 
   @override
   String get transactionSaved => 'Transaksi berhasil disimpan';
@@ -180,10 +205,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get deleteTransactionConfirm => 'Hapus transaksi ini secara permanen?';
 
   @override
-  String get totalCashIn => 'Total Cash In';
+  String get totalCashIn => 'Total Uang Masuk';
 
   @override
-  String get totalCashOut => 'Total Cash Out';
+  String get totalCashOut => 'Total Uang Keluar';
 
   @override
   String get balance => 'Saldo';
@@ -193,10 +218,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noTransactionsSubtitle =>
-      'Tekan tombol Cash In atau Cash Out di atas untuk mulai mencatat.';
+      'Ketuk tombol Uang Masuk atau Uang Keluar di bawah untuk mulai mencatat.';
 
   @override
-  String get charts => 'Grafik';
+  String get charts => 'Grafik Keuangan';
 
   @override
   String get allTime => 'Keseluruhan';
@@ -208,10 +233,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get monthly => 'Bulanan';
 
   @override
-  String get byCategory => 'Per Kategori';
+  String get byCategory => 'Rincian per Kategori';
 
   @override
-  String get cashInVsCashOut => 'Perbandingan Cash In vs Cash Out';
+  String get cashInVsCashOut => 'Uang Masuk vs Uang Keluar';
 
   @override
   String get noChartData => 'Belum ada transaksi pada periode ini.';
@@ -223,22 +248,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get exportPdfTitle => 'Ekspor Laporan PDF';
 
   @override
-  String get exportScope => 'Pilih Periode Laporan';
+  String get exportScope => 'Periode Laporan';
 
   @override
   String get customRange => 'Rentang Tanggal';
 
   @override
-  String get startDate => 'Tanggal Mulai';
+  String get startDate => 'Mulai';
 
   @override
-  String get endDate => 'Tanggal Selesai';
+  String get endDate => 'Selesai';
 
   @override
   String get selectMonth => 'Pilih Bulan';
 
   @override
-  String get savePdfToFolder => 'Simpan PDF ke Folder';
+  String get savePdfToFolder => 'Simpan ke Folder';
 
   @override
   String get previewAndPrint => 'Pratinjau / Cetak';
@@ -272,13 +297,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settings => 'Pengaturan';
 
   @override
-  String get language => 'Bahasa';
+  String get language => 'Bahasa Aplikasi';
 
   @override
   String get indonesian => 'Bahasa Indonesia';
 
   @override
-  String get english => 'English';
+  String get english => 'Bahasa Inggris';
 
   @override
   String get appearance => 'Tampilan';
@@ -290,36 +315,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get lightMode => 'Mode Terang';
 
   @override
-  String get themeToggleSubtitle => 'Ganti antara tema terang dan gelap';
-
-  @override
-  String get accessibilityNote =>
-      'Aplikasi mendukung TalkBack, kontras warna tinggi, dan skala teks sistem.';
-
-  @override
-  String semanticsCashInRow(String date, String category, String amount) {
-    return 'Pemasukan tanggal $date, kategori $category, sebesar $amount';
-  }
-
-  @override
-  String semanticsCashOutRow(String date, String category, String amount) {
-    return 'Pengeluaran tanggal $date, kategori $category, sebesar $amount';
-  }
-
-  @override
-  String semanticsAccountSelector(String name) {
-    return 'Akun aktif $name. Ketuk untuk mengganti atau mengelola akun.';
-  }
-
-  @override
-  String get semanticsPreviousPeriod => 'Periode sebelumnya';
-
-  @override
-  String get semanticsNextPeriod => 'Periode berikutnya';
+  String get themeToggleSubtitle => 'Ganti tampilan antara terang dan gelap';
 
   @override
   String periodWeekLabel(String start, String end) {
-    return 'Minggu $start - $end';
+    return '$start - $end';
   }
 
   @override
@@ -327,7 +327,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Tanggal mulai tidak boleh melebihi tanggal selesai';
 
   @override
-  String get colorTag => 'Warna Penanda';
+  String get colorTag => 'Warna Kategori';
 
   @override
   String weekShort(int number) {
@@ -356,7 +356,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get noNotes => 'Tanpa catatan';
 
   @override
-  String get type => 'Tipe';
+  String get type => 'Jenis';
 
   @override
   String transactionsCount(int count) {

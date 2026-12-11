@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../core/utils/category_localizer.dart';
 import '../../core/utils/currency_formatter.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../domain/models/account_model.dart';
@@ -171,7 +172,7 @@ class PdfExportService {
                 return [
                   '${index + 1}',
                   DateFormatter.formatShortDate(tx.date, localeCode),
-                  item.category.name,
+                  CategoryLocalizer.displayName(item.category.name, localeCode),
                   tx.notes.isEmpty ? '-' : tx.notes,
                   isCashIn ? CurrencyFormatter.formatRupiah(tx.amount) : '-',
                   !isCashIn ? CurrencyFormatter.formatRupiah(tx.amount) : '-',

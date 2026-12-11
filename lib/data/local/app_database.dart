@@ -49,22 +49,21 @@ class Transactions extends Table {
 
 @DriftDatabase(tables: [Accounts, Categories, Transactions])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-      : super(executor ?? _openConnection());
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
   int get schemaVersion => 1;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (Migrator m) async {
-          await m.createAll();
-          await _seedDefaultCategories();
-        },
-        beforeOpen: (OpeningDetails details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (Migrator m) async {
+      await m.createAll();
+      await _seedDefaultCategories();
+    },
+    beforeOpen: (OpeningDetails details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 
   Future<void> _seedDefaultCategories() async {
     const uuidGen = Uuid();
@@ -90,7 +89,7 @@ class AppDatabase extends _$AppDatabase {
       ),
       CategoriesCompanion.insert(
         uuid: uuidGen.v4(),
-        name: 'Usaha / Freelance',
+        name: 'Usaha / Sampingan',
         type: TransactionType.cashIn.dbValue,
         colorValue: 0xFF1E88E5,
         createdAt: now,

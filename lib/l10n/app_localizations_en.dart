@@ -12,13 +12,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'NafasGaji';
 
   @override
+  String get navHome => 'Home';
+
+  @override
+  String get navCharts => 'Charts';
+
+  @override
+  String get navCategories => 'Categories';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
   String get accounts => 'Accounts';
+
+  @override
+  String get activeAccountLabel => 'Active Account';
 
   @override
   String get selectAccount => 'Select Account';
 
   @override
-  String get manageAccounts => 'Manage Accounts';
+  String get manageAccounts => 'Manage Financial Accounts';
+
+  @override
+  String get manageAccountsSubtitle =>
+      'Add, switch, rename, or delete money accounts';
 
   @override
   String get addAccount => 'Add Account';
@@ -33,7 +52,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountName => 'Account Name';
 
   @override
-  String get accountNameHint => 'e.g., Monthly Salary, Cash Wallet, Bank';
+  String get accountNameHint => 'e.g., Monthly Salary, Wallet, Bank';
 
   @override
   String get accountNameRequired => 'Account name is required';
@@ -46,7 +65,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get initialBalanceHelper =>
-      'If entered, automatically recorded as an opening Cash In';
+      'Automatically recorded as opening Cash In if entered';
 
   @override
   String get initialBalanceNote => 'Initial Balance';
@@ -79,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amount => 'Amount';
 
   @override
-  String get amountHint => 'e.g., 2.474.722';
+  String get amountHint => '2.474.722';
 
   @override
   String get amountRequired => 'Amount is required';
@@ -100,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCategory => 'Add Category';
 
   @override
+  String get addCategoryShort => 'Add';
+
+  @override
   String get editCategory => 'Edit Category';
 
   @override
@@ -112,7 +134,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryName => 'Category Name';
 
   @override
-  String get categoryNameHint => 'e.g., Coffee, Freelance Bonus';
+  String get categoryNameHint => 'e.g., Coffee, Project Bonus';
 
   @override
   String get categoryNameRequired => 'Category name is required';
@@ -122,18 +144,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteCategoryConfirm(String name) {
-    return 'Delete category \"$name\"? Existing transactions using this category will automatically be reassigned to \"Others\".';
+    return 'Delete category \"$name\"? Existing transactions using this category will automatically move to \"Others\".';
   }
 
   @override
-  String get systemFallbackCategory =>
-      'Default fallback category (cannot be deleted)';
+  String get systemFallbackCategory => 'Default category (cannot be deleted)';
 
   @override
   String get notes => 'Notes';
 
   @override
-  String get notesHint => 'Add transaction notes (optional)';
+  String get notesOptional => 'Notes (Optional)';
+
+  @override
+  String get notesHint => 'Write a short note...';
 
   @override
   String get saveAndContinue => 'Save & Continue';
@@ -166,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editTransaction => 'Edit Transaction';
 
   @override
-  String get transactionDetail => 'Transaction Detail';
+  String get transactionDetail => 'Transaction Details';
 
   @override
   String get transactionSaved => 'Transaction saved';
@@ -194,10 +218,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTransactionsSubtitle =>
-      'Tap Cash In or Cash Out above to record your first entry.';
+      'Tap Cash In or Cash Out below to start recording.';
 
   @override
-  String get charts => 'Charts';
+  String get charts => 'Financial Charts';
 
   @override
   String get allTime => 'All Time';
@@ -209,10 +233,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthly => 'Monthly';
 
   @override
-  String get byCategory => 'By Category';
+  String get byCategory => 'Category Breakdown';
 
   @override
-  String get cashInVsCashOut => 'Cash In vs Cash Out Comparison';
+  String get cashInVsCashOut => 'Cash In vs Cash Out';
 
   @override
   String get noChartData => 'No transactions in this period.';
@@ -224,29 +248,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPdfTitle => 'Export PDF Report';
 
   @override
-  String get exportScope => 'Select Report Period';
+  String get exportScope => 'Report Period';
 
   @override
-  String get customRange => 'Custom Date Range';
+  String get customRange => 'Date Range';
 
   @override
-  String get startDate => 'Start Date';
+  String get startDate => 'Start';
 
   @override
-  String get endDate => 'End Date';
+  String get endDate => 'End';
 
   @override
   String get selectMonth => 'Select Month';
 
   @override
-  String get savePdfToFolder => 'Save PDF to Folder';
+  String get savePdfToFolder => 'Save to Folder';
 
   @override
   String get previewAndPrint => 'Preview / Print';
 
   @override
   String pdfSavedSuccess(String path) {
-    return 'PDF saved successfully to: $path';
+    return 'PDF saved to: $path';
   }
 
   @override
@@ -273,10 +297,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get language => 'Language';
+  String get language => 'App Language';
 
   @override
-  String get indonesian => 'Bahasa Indonesia';
+  String get indonesian => 'Indonesian';
 
   @override
   String get english => 'English';
@@ -294,40 +318,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeToggleSubtitle => 'Switch between light and dark theme';
 
   @override
-  String get accessibilityNote =>
-      'Supports TalkBack screen reader, high contrast colors, and system font scaling.';
-
-  @override
-  String semanticsCashInRow(String date, String category, String amount) {
-    return 'Cash in on $date, category $category, amount $amount';
-  }
-
-  @override
-  String semanticsCashOutRow(String date, String category, String amount) {
-    return 'Cash out on $date, category $category, amount $amount';
-  }
-
-  @override
-  String semanticsAccountSelector(String name) {
-    return 'Active account $name. Tap to switch or manage accounts.';
-  }
-
-  @override
-  String get semanticsPreviousPeriod => 'Previous period';
-
-  @override
-  String get semanticsNextPeriod => 'Next period';
-
-  @override
   String periodWeekLabel(String start, String end) {
-    return 'Week $start - $end';
+    return '$start - $end';
   }
 
   @override
   String get invalidDateRange => 'Start date cannot be after end date';
 
   @override
-  String get colorTag => 'Color Tag';
+  String get colorTag => 'Category Color';
 
   @override
   String weekShort(int number) {

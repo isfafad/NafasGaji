@@ -104,11 +104,41 @@ abstract class AppLocalizations {
   /// **'NafasGaji'**
   String get appTitle;
 
+  /// No description provided for @navHome.
+  ///
+  /// In id, this message translates to:
+  /// **'Beranda'**
+  String get navHome;
+
+  /// No description provided for @navCharts.
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik'**
+  String get navCharts;
+
+  /// No description provided for @navCategories.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori'**
+  String get navCategories;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan'**
+  String get navSettings;
+
   /// No description provided for @accounts.
   ///
   /// In id, this message translates to:
   /// **'Akun'**
   String get accounts;
+
+  /// No description provided for @activeAccountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun Aktif'**
+  String get activeAccountLabel;
 
   /// No description provided for @selectAccount.
   ///
@@ -119,8 +149,14 @@ abstract class AppLocalizations {
   /// No description provided for @manageAccounts.
   ///
   /// In id, this message translates to:
-  /// **'Kelola Akun'**
+  /// **'Kelola Akun Keuangan'**
   String get manageAccounts;
+
+  /// No description provided for @manageAccountsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah, ganti, ubah nama, atau hapus akun uang'**
+  String get manageAccountsSubtitle;
 
   /// No description provided for @addAccount.
   ///
@@ -173,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @initialBalanceHelper.
   ///
   /// In id, this message translates to:
-  /// **'Jika diisi, otomatis dicatat sebagai Cash In awal'**
+  /// **'Otomatis dicatat sebagai Uang Masuk awal jika diisi'**
   String get initialBalanceHelper;
 
   /// No description provided for @initialBalanceNote.
@@ -209,13 +245,13 @@ abstract class AppLocalizations {
   /// No description provided for @cashIn.
   ///
   /// In id, this message translates to:
-  /// **'Cash In'**
+  /// **'Uang Masuk'**
   String get cashIn;
 
   /// No description provided for @cashOut.
   ///
   /// In id, this message translates to:
-  /// **'Cash Out'**
+  /// **'Uang Keluar'**
   String get cashOut;
 
   /// No description provided for @date.
@@ -233,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @amountHint.
   ///
   /// In id, this message translates to:
-  /// **'Contoh: 2.474.722'**
+  /// **'2.474.722'**
   String get amountHint;
 
   /// No description provided for @amountRequired.
@@ -271,6 +307,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambah Kategori'**
   String get addCategory;
+
+  /// No description provided for @addCategoryShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get addCategoryShort;
 
   /// No description provided for @editCategory.
   ///
@@ -332,10 +374,16 @@ abstract class AppLocalizations {
   /// **'Catatan'**
   String get notes;
 
+  /// No description provided for @notesOptional.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (Opsional)'**
+  String get notesOptional;
+
   /// No description provided for @notesHint.
   ///
   /// In id, this message translates to:
-  /// **'Tambahkan keterangan transaksi (opsional)'**
+  /// **'Tulis keterangan singkat...'**
   String get notesHint;
 
   /// No description provided for @saveAndContinue.
@@ -371,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @edit.
   ///
   /// In id, this message translates to:
-  /// **'Edit'**
+  /// **'Ubah'**
   String get edit;
 
   /// No description provided for @delete.
@@ -395,13 +443,13 @@ abstract class AppLocalizations {
   /// No description provided for @editTransaction.
   ///
   /// In id, this message translates to:
-  /// **'Edit Transaksi'**
+  /// **'Ubah Transaksi'**
   String get editTransaction;
 
   /// No description provided for @transactionDetail.
   ///
   /// In id, this message translates to:
-  /// **'Detail Transaksi'**
+  /// **'Rincian Transaksi'**
   String get transactionDetail;
 
   /// No description provided for @transactionSaved.
@@ -431,13 +479,13 @@ abstract class AppLocalizations {
   /// No description provided for @totalCashIn.
   ///
   /// In id, this message translates to:
-  /// **'Total Cash In'**
+  /// **'Total Uang Masuk'**
   String get totalCashIn;
 
   /// No description provided for @totalCashOut.
   ///
   /// In id, this message translates to:
-  /// **'Total Cash Out'**
+  /// **'Total Uang Keluar'**
   String get totalCashOut;
 
   /// No description provided for @balance.
@@ -455,13 +503,13 @@ abstract class AppLocalizations {
   /// No description provided for @noTransactionsSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Tekan tombol Cash In atau Cash Out di atas untuk mulai mencatat.'**
+  /// **'Ketuk tombol Uang Masuk atau Uang Keluar di bawah untuk mulai mencatat.'**
   String get noTransactionsSubtitle;
 
   /// No description provided for @charts.
   ///
   /// In id, this message translates to:
-  /// **'Grafik'**
+  /// **'Grafik Keuangan'**
   String get charts;
 
   /// No description provided for @allTime.
@@ -485,13 +533,13 @@ abstract class AppLocalizations {
   /// No description provided for @byCategory.
   ///
   /// In id, this message translates to:
-  /// **'Per Kategori'**
+  /// **'Rincian per Kategori'**
   String get byCategory;
 
   /// No description provided for @cashInVsCashOut.
   ///
   /// In id, this message translates to:
-  /// **'Perbandingan Cash In vs Cash Out'**
+  /// **'Uang Masuk vs Uang Keluar'**
   String get cashInVsCashOut;
 
   /// No description provided for @noChartData.
@@ -515,7 +563,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportScope.
   ///
   /// In id, this message translates to:
-  /// **'Pilih Periode Laporan'**
+  /// **'Periode Laporan'**
   String get exportScope;
 
   /// No description provided for @customRange.
@@ -527,13 +575,13 @@ abstract class AppLocalizations {
   /// No description provided for @startDate.
   ///
   /// In id, this message translates to:
-  /// **'Tanggal Mulai'**
+  /// **'Mulai'**
   String get startDate;
 
   /// No description provided for @endDate.
   ///
   /// In id, this message translates to:
-  /// **'Tanggal Selesai'**
+  /// **'Selesai'**
   String get endDate;
 
   /// No description provided for @selectMonth.
@@ -545,7 +593,7 @@ abstract class AppLocalizations {
   /// No description provided for @savePdfToFolder.
   ///
   /// In id, this message translates to:
-  /// **'Simpan PDF ke Folder'**
+  /// **'Simpan ke Folder'**
   String get savePdfToFolder;
 
   /// No description provided for @previewAndPrint.
@@ -605,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @language.
   ///
   /// In id, this message translates to:
-  /// **'Bahasa'**
+  /// **'Bahasa Aplikasi'**
   String get language;
 
   /// No description provided for @indonesian.
@@ -617,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @english.
   ///
   /// In id, this message translates to:
-  /// **'English'**
+  /// **'Bahasa Inggris'**
   String get english;
 
   /// No description provided for @appearance.
@@ -641,49 +689,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeToggleSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Ganti antara tema terang dan gelap'**
+  /// **'Ganti tampilan antara terang dan gelap'**
   String get themeToggleSubtitle;
-
-  /// No description provided for @accessibilityNote.
-  ///
-  /// In id, this message translates to:
-  /// **'Aplikasi mendukung TalkBack, kontras warna tinggi, dan skala teks sistem.'**
-  String get accessibilityNote;
-
-  /// No description provided for @semanticsCashInRow.
-  ///
-  /// In id, this message translates to:
-  /// **'Pemasukan tanggal {date}, kategori {category}, sebesar {amount}'**
-  String semanticsCashInRow(String date, String category, String amount);
-
-  /// No description provided for @semanticsCashOutRow.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengeluaran tanggal {date}, kategori {category}, sebesar {amount}'**
-  String semanticsCashOutRow(String date, String category, String amount);
-
-  /// No description provided for @semanticsAccountSelector.
-  ///
-  /// In id, this message translates to:
-  /// **'Akun aktif {name}. Ketuk untuk mengganti atau mengelola akun.'**
-  String semanticsAccountSelector(String name);
-
-  /// No description provided for @semanticsPreviousPeriod.
-  ///
-  /// In id, this message translates to:
-  /// **'Periode sebelumnya'**
-  String get semanticsPreviousPeriod;
-
-  /// No description provided for @semanticsNextPeriod.
-  ///
-  /// In id, this message translates to:
-  /// **'Periode berikutnya'**
-  String get semanticsNextPeriod;
 
   /// No description provided for @periodWeekLabel.
   ///
   /// In id, this message translates to:
-  /// **'Minggu {start} - {end}'**
+  /// **'{start} - {end}'**
   String periodWeekLabel(String start, String end);
 
   /// No description provided for @invalidDateRange.
@@ -695,7 +707,7 @@ abstract class AppLocalizations {
   /// No description provided for @colorTag.
   ///
   /// In id, this message translates to:
-  /// **'Warna Penanda'**
+  /// **'Warna Kategori'**
   String get colorTag;
 
   /// No description provided for @weekShort.
@@ -749,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @type.
   ///
   /// In id, this message translates to:
-  /// **'Tipe'**
+  /// **'Jenis'**
   String get type;
 
   /// No description provided for @transactionsCount.
