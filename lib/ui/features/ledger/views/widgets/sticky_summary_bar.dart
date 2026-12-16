@@ -22,11 +22,11 @@ class StickySummaryBar extends StatelessWidget {
     final financialColors = context.financialColors;
 
     return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       child: Row(

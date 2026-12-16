@@ -26,7 +26,7 @@ class AccountHeaderPill extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Material(
-      color: theme.colorScheme.surfaceContainer,
+      color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: () => _openSelector(context),

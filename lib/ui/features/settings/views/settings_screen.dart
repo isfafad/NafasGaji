@@ -34,10 +34,6 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(
         titleSpacing: 16,
         title: Text(l10n.settings),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: theme.colorScheme.outlineVariant),
-        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(12),

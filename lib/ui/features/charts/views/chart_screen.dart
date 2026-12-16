@@ -66,10 +66,6 @@ class ChartScreen extends ConsumerWidget {
               ),
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: theme.colorScheme.outlineVariant),
-        ),
       ),
       body: activeAccount == null
           ? Center(

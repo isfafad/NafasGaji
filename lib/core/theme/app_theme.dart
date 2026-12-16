@@ -165,16 +165,16 @@ class AppTheme {
       brightness: Brightness.dark,
     );
     final scheme = baseScheme.copyWith(
-      surface: const Color(0xFF1E293B),
-      surfaceContainerLowest: const Color(0xFF0F172A),
-      surfaceContainerLow: const Color(0xFF1E293B),
-      surfaceContainer: const Color(0xFF1E293B),
-      surfaceContainerHigh: const Color(0xFF334155),
-      outlineVariant: const Color(0xFF334155),
+      surface: const Color(0xFF162032),
+      surfaceContainerLowest: const Color(0xFF0B1220),
+      surfaceContainerLow: const Color(0xFF111A2B),
+      surfaceContainer: const Color(0xFF0F172A),
+      surfaceContainerHigh: const Color(0xFF243247),
+      outlineVariant: const Color(0xFF2A3A52),
     );
     return _buildTheme(
       scheme: scheme,
-      scaffoldBg: const Color(0xFF0F172A),
+      scaffoldBg: const Color(0xFF0B1220),
       financialColors: FinancialColors.dark,
     );
   }
@@ -193,9 +193,10 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         toolbarHeight: 54,
-        backgroundColor: scheme.surface,
+        backgroundColor: scaffoldBg,
         foregroundColor: scheme.onSurface,
         titleTextStyle: TextStyle(
           fontSize: 16,
@@ -204,15 +205,19 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 62,
+        height: 60,
         elevation: 0,
-        backgroundColor: scheme.surface,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.primaryContainer,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
           );

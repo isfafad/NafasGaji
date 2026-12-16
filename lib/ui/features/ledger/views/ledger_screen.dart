@@ -138,7 +138,6 @@ class LedgerScreen extends ConsumerWidget {
     final transactionsAsync = ref.watch(activeAccountTransactionsProvider);
     final summaryAsync = ref.watch(activeLedgerSummaryProvider);
     final financialColors = context.financialColors;
-    final theme = Theme.of(context);
 
     final activeAccount = activeAccountSummary?.account;
 
@@ -159,13 +158,6 @@ class LedgerScreen extends ConsumerWidget {
               ),
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(
-            height: 1,
-            color: theme.colorScheme.outlineVariant,
-          ),
-        ),
       ),
       body: accountsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
