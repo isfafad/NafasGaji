@@ -95,6 +95,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get date => 'Date';
 
   @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get selectDate => 'Select Date';
+
+  @override
   String get amount => 'Amount';
 
   @override

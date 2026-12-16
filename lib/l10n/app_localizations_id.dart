@@ -95,6 +95,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get date => 'Tanggal';
 
   @override
+  String get today => 'Hari Ini';
+
+  @override
+  String get yesterday => 'Kemarin';
+
+  @override
+  String get selectDate => 'Pilih Tanggal';
+
+  @override
   String get amount => 'Total Uang';
 
   @override

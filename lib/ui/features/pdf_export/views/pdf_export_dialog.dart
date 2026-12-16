@@ -5,6 +5,7 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../data/services/pdf_export_service.dart';
 import '../../../../domain/models/account_model.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/widgets/smooth_date_picker_sheet.dart';
 import '../view_models/pdf_export_view_model.dart';
 
 /// Compact modal dialog allowing the user to pick the report date scope and
@@ -153,18 +154,16 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
   }
 
   Future<void> _pickCustomDate({required bool isStart}) async {
-    final picked = await showDatePicker(
+    final picked = await showSmoothDatePickerSheet(
       context: context,
       initialDate: isStart ? _customStart : _customEnd,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         if (isStart) {
-          _customStart = DateFormatter.dateOnly(picked);
+          _customStart = picked;
         } else {
-          _customEnd = DateFormatter.dateOnly(picked);
+          _customEnd = picked;
         }
         _rangeError = null;
       });

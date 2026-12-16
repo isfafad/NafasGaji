@@ -9,6 +9,7 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../domain/models/category_model.dart';
 import '../../../../domain/models/transaction_model.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../core/widgets/smooth_date_picker_sheet.dart';
 import '../../categories/view_models/categories_view_model.dart';
 import '../../categories/views/category_form_dialog.dart';
 import '../view_models/transaction_form_view_model.dart';
@@ -98,16 +99,32 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen>
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
+    final picked = await showSmoothDatePickerSheet(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
     );
-    if (picked != null) {
-      setState(() => _selectedDate = DateFormatter.dateOnly(picked));
+    if (picked != null && mounted) {
+      setState(() => _selectedDate = picked);
     }
   }
+
+  void _shiftDate(int deltaDays) {
+    setState(() {
+      _selectedDate = DateFormatter.dateOnly(
+        _selectedDate.add(Duration(days: deltaDays)),
+      );
+    });
+  }
+
+  void _setDate(DateTime date) {
+    final normalized = DateFormatter.dateOnly(date);
+    if (_selectedDate != normalized) {
+      setState(() => _selectedDate = normalized);
+    }
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   Future<void> _openAddCategoryDialog() async {
     final l10n = AppLocalizations.of(context)!;
@@ -276,10 +293,6 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen>
               onPressed: isSaving ? null : _confirmDelete,
             ),
         ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: theme.colorScheme.outlineVariant),
-        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -292,23 +305,27 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Compact Switch Tab: Uang Masuk | Uang Keluar
+                    // Compact Switch Tab: Uang Masuk | Uang Keluar (clearly outlined in Light & Dark)
                     Container(
-                      height: 38,
+                      height: 40,
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surfaceContainer,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
                       ),
                       child: TabBar(
                         controller: _tabController,
                         indicatorSize: TabBarIndicatorSize.tab,
                         dividerColor: Colors.transparent,
+                        splashBorderRadius: BorderRadius.circular(8),
                         indicator: BoxDecoration(
                           color: accentContainer,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: accentColor.withValues(alpha: 0.6),
+                            color: accentColor.withValues(alpha: 0.7),
                           ),
                         ),
                         labelColor: onAccentContainer,
@@ -360,52 +377,116 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen>
                     ),
                     const SizedBox(height: 14),
 
-                    // 1. Tanggal (Compact single-line picker)
-                    _FieldLabel(text: l10n.date),
-                    const SizedBox(height: 5),
-                    InkWell(
-                      onTap: _pickDate,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: theme.colorScheme.outlineVariant,
-                          ),
-                        ),
-                        child: Row(
+                    // 1. Tanggal (Inline Kemarin/Hari Ini shortcuts + < > steppers + smooth bottom-sheet calendar)
+                    Builder(
+                      builder: (context) {
+                        final today = DateFormatter.dateOnly(DateTime.now());
+                        final yesterday =
+                            today.subtract(const Duration(days: 1));
+                        final isToday = _isSameDay(_selectedDate, today);
+                        final isYesterday =
+                            _isSameDay(_selectedDate, yesterday);
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              size: 16,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                DateFormatter.formatFullDate(
-                                  _selectedDate,
-                                  localeCode,
+                            Row(
+                              children: [
+                                Expanded(child: _FieldLabel(text: l10n.date)),
+                                _MiniDateChip(
+                                  label: l10n.yesterday,
+                                  selected: isYesterday,
+                                  onTap: () => _setDate(yesterday),
                                 ),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
+                                const SizedBox(width: 6),
+                                _MiniDateChip(
+                                  label: l10n.today,
+                                  selected: isToday,
+                                  onTap: () => _setDate(today),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 5),
+                            Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: theme.colorScheme.outlineVariant,
                                 ),
                               ),
-                            ),
-                            Icon(
-                              Icons.unfold_more_rounded,
-                              size: 17,
-                              color: theme.colorScheme.onSurfaceVariant,
+                              child: Row(
+                                children: [
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 36,
+                                      minHeight: 38,
+                                    ),
+                                    icon: Icon(
+                                      Icons.chevron_left_rounded,
+                                      size: 20,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                    onPressed: () => _shiftDate(-1),
+                                  ),
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: _pickDate,
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: SizedBox(
+                                        height: 38,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              Icons.calendar_today_outlined,
+                                              size: 15,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                            const SizedBox(width: 7),
+                                            Flexible(
+                                              child: Text(
+                                                DateFormatter.formatFullDate(
+                                                  _selectedDate,
+                                                  localeCode,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 36,
+                                      minHeight: 38,
+                                    ),
+                                    icon: Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 20,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                    onPressed: () => _shiftDate(1),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
-                        ),
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 12),
 
@@ -664,6 +745,54 @@ class _FieldLabel extends StatelessWidget {
         fontSize: 12,
         fontWeight: FontWeight.w600,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _MiniDateChip extends StatelessWidget {
+  const _MiniDateChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: selected
+          ? theme.colorScheme.primaryContainer
+          : theme.colorScheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected
+                  ? theme.colorScheme.primary.withValues(alpha: 0.5)
+                  : theme.colorScheme.outlineVariant,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected
+                  ? theme.colorScheme.onPrimaryContainer
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       ),
     );
   }

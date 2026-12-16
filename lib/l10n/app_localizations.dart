@@ -260,6 +260,24 @@ abstract class AppLocalizations {
   /// **'Tanggal'**
   String get date;
 
+  /// No description provided for @today.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari Ini'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemarin'**
+  String get yesterday;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Tanggal'**
+  String get selectDate;
+
   /// No description provided for @amount.
   ///
   /// In id, this message translates to:
