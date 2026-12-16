@@ -11,7 +11,6 @@
 - [Arsitektur & Tech Stack](#arsitektur--tech-stack)
 - [Struktur Proyek](#struktur-proyek)
 - [Skema Database Lokal (Drift)](#skema-database-lokal-drift)
-- [Build Variants Android (Dev vs Release)](#build-variants-android-dev-vs-release)
 - [Cara Menjalankan & Pengujian](#cara-menjalankan--pengujian)
 
 ---
@@ -42,7 +41,7 @@ Antarmuka utama menggunakan `NavigationBar` di bagian bawah (`MainShellScreen`) 
 ### 4. Form Tambah & Ubah Transaksi (*Compact*)
 - **Switch Tab**: Berpindah cepat antara tab **Uang Masuk** dan **Uang Keluar** dalam satu layar.
 - **Input Lengkap & Ringkas**:
-  - **Tanggal** (*Date Picker*, default hari ini).
+  - **Tanggal** (shortcut cepat **Hari Ini / Kemarin**, stepper `<` / `>` geser hari instan, serta *bottom-sheet* kalender ringan 1-tap `SmoothDatePickerSheet`).
   - **Total Uang** (*RupiahInputFormatter* dengan pemisah ribuan otomatis saat mengetik).
   - **Kategori** (otomatis menyesuaikan tab aktif + tombol **+ Tambah** kategori manual langsung dari form).
   - **Catatan** (opsional, maks 250 karakter).
@@ -139,15 +138,17 @@ lib/
 │   └── services/
 │       ├── pdf_export_service.dart             # Generator PDF multi-halaman & Android SAF saveFile
 │       └── preferences_service.dart            # Persistensi bahasa, tema, dan akun aktif
-└── ui/features/
-    ├── shell/                                  # MainShellScreen (Bottom Navigation) & AccountHeaderPill
-    ├── accounts/                               # AccountsViewModel, AccountFormDialog, AccountSelectorSheet
-    ├── ledger/                                 # LedgerScreen, LedgerTable, StickySummaryBar, TransactionDetailSheet
-    ├── transactions/                           # TransactionFormViewModel & TransactionFormScreen
-    ├── categories/                             # CategoriesViewModel, CategoriesScreen, CategoryFormDialog
-    ├── charts/                                 # ChartViewModel & ChartScreen
-    ├── pdf_export/                             # PdfExportViewModel & PdfExportDialog
-    └── settings/                               # SettingsViewModel & SettingsScreen
+└── ui/
+    ├── core/widgets/smooth_date_picker_sheet.dart # Bottom-sheet kalender 1-tap ringan
+    └── features/
+        ├── shell/                                 # MainShellScreen (Bottom Navigation) & AccountHeaderPill
+        ├── accounts/                              # AccountsViewModel, AccountFormDialog, AccountSelectorSheet
+        ├── ledger/                                # LedgerScreen, LedgerTable, StickySummaryBar, TransactionDetailSheet
+        ├── transactions/                          # TransactionFormViewModel & TransactionFormScreen
+        ├── categories/                            # CategoriesViewModel, CategoriesScreen, CategoryFormDialog
+        ├── charts/                                # ChartViewModel & ChartScreen
+        ├── pdf_export/                            # PdfExportViewModel & PdfExportDialog
+        └── settings/                              # SettingsViewModel & SettingsScreen
 
 test/
 ├── currency_and_chart_test.dart                # Unit test CurrencyFormatter & agregasi ChartViewModel
@@ -169,17 +170,6 @@ Database lokal disimpan di `nafas_gaji_db` dengan `PRAGMA foreign_keys = ON`. Se
 
 ---
 
-## Build Variants Android (Dev vs Release)
-
-Konfigurasi di `android/app/build.gradle.kts` dan `android/app/src/main/AndroidManifest.xml` memisahkan ID aplikasi debug dan release agar proses testing lewat `flutter run` **tidak menimpa** aplikasi versi produksi/lama di HP Anda:
-
-| Mode Build | `applicationId` | Nama Aplikasi di Launcher |
-| :--- | :--- | :--- |
-| **Debug (`flutter run`)** | `com.nafasgaji.nafas_gaji.dev` | `NafasGaji Dev` |
-| **Release (`flutter build apk --release`)** | `com.nafasgaji.nafas_gaji` | `NafasGaji` |
-
----
-
 ## Cara Menjalankan & Pengujian
 
 ### 1. Persiapan & Generate Kode
@@ -198,7 +188,7 @@ flutter test
 
 ### 3. Menjalankan & Build Android
 ```bash
-# Jalankan versi Dev (terpisah dari versi Release)
+# Jalankan di perangkat/emulator Android
 flutter run
 
 # Build APK Release
