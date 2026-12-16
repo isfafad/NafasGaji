@@ -8,8 +8,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../view_models/categories_view_model.dart';
 import 'category_form_dialog.dart';
 
-/// Categories tab inside [MainShellScreen] with smooth animated pill-tab
-/// switching and persistent scroll/stream state per tab.
+/// Categories tab inside [MainShellScreen] using a direct [PageView] and a
+/// lightweight 1:1 sliding pill bar for buttery-smooth horizontal swiping.
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({
     super.key,
@@ -22,29 +22,34 @@ class CategoriesScreen extends ConsumerStatefulWidget {
   ConsumerState<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
-class _CategoriesScreenState extends ConsumerState<CategoriesScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
+  late final PageController _pageController;
+  late int _currentIndex;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: widget.initialType == TransactionType.cashIn ? 0 : 1,
-      animationDuration: const Duration(milliseconds: 280),
-    );
+    _currentIndex = widget.initialType == TransactionType.cashIn ? 0 : 1;
+    _pageController = PageController(initialPage: _currentIndex);
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
   TransactionType get _activeType =>
-      _tabController.index == 0 ? TransactionType.cashIn : TransactionType.cashOut;
+      _currentIndex == 0 ? TransactionType.cashIn : TransactionType.cashOut;
+
+  void _animateToTab(int index) {
+    if (_currentIndex == index) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   Future<void> _addCategory() async {
     final l10n = AppLocalizations.of(context)!;
@@ -89,89 +94,171 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen>
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(54),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: theme.colorScheme.outlineVariant),
-              ),
-            ),
-            child: AnimatedBuilder(
-              animation: _tabController.animation ?? _tabController,
-              builder: (context, _) {
-                final t = (_tabController.animation?.value ??
-                        _tabController.index.toDouble())
-                    .clamp(0.0, 1.0);
-                final pillBg = Color.lerp(
-                  financialColors.cashInContainer,
-                  financialColors.cashOutContainer,
-                  t,
-                )!;
-                final pillBorder = Color.lerp(
-                  financialColors.cashIn.withValues(alpha: 0.45),
-                  financialColors.cashOut.withValues(alpha: 0.45),
-                  t,
-                )!;
-                final labelColor = Color.lerp(
-                  financialColors.onCashInContainer,
-                  financialColors.onCashOutContainer,
-                  t,
-                )!;
-
-                return Container(
-                  height: 40,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainer,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    dividerColor: Colors.transparent,
-                    splashBorderRadius: BorderRadius.circular(8),
-                    indicator: BoxDecoration(
-                      color: pillBg,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: pillBorder),
-                    ),
-                    labelColor: labelColor,
-                    unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
-                    labelStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    tabs: [
-                      Tab(text: l10n.cashIn),
-                      Tab(text: l10n.cashOut),
-                    ],
-                  ),
-                );
-              },
+          preferredSize: const Size.fromHeight(50),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+            child: _SlidingCategoryTabBar(
+              pageController: _pageController,
+              initialPage: _currentIndex,
+              cashInLabel: l10n.cashIn,
+              cashOutLabel: l10n.cashOut,
+              theme: theme,
+              financialColors: financialColors,
+              onSelectTab: _animateToTab,
             ),
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        physics: const BouncingScrollPhysics(
-          parent: PageScrollPhysics(),
-        ),
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: (index) {
+          _currentIndex = index;
+        },
         children: const [
-          _CategoryListTab(
-            key: PageStorageKey('categories_cash_in'),
-            type: TransactionType.cashIn,
+          RepaintBoundary(
+            child: _CategoryListTab(
+              key: PageStorageKey('categories_cash_in'),
+              type: TransactionType.cashIn,
+            ),
           ),
-          _CategoryListTab(
-            key: PageStorageKey('categories_cash_out'),
-            type: TransactionType.cashOut,
+          RepaintBoundary(
+            child: _CategoryListTab(
+              key: PageStorageKey('categories_cash_out'),
+              type: TransactionType.cashOut,
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Zero-jank sliding pill segmented control driven directly by [PageController].
+/// Unlike rebuilding a Material `TabBar` indicator per frame, this only updates an
+/// [Align] + colors inside a [RepaintBoundary].
+class _SlidingCategoryTabBar extends StatelessWidget {
+  const _SlidingCategoryTabBar({
+    required this.pageController,
+    required this.initialPage,
+    required this.cashInLabel,
+    required this.cashOutLabel,
+    required this.theme,
+    required this.financialColors,
+    required this.onSelectTab,
+  });
+
+  final PageController pageController;
+  final int initialPage;
+  final String cashInLabel;
+  final String cashOutLabel;
+  final ThemeData theme;
+  final FinancialColors financialColors;
+  final ValueChanged<int> onSelectTab;
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: AnimatedBuilder(
+          animation: pageController,
+          builder: (context, _) {
+            final page = pageController.hasClients
+                ? (pageController.page ?? initialPage.toDouble())
+                : initialPage.toDouble();
+            final t = page.clamp(0.0, 1.0);
+
+            final pillBg = Color.lerp(
+              financialColors.cashInContainer,
+              financialColors.cashOutContainer,
+              t,
+            )!;
+            final pillBorder = Color.lerp(
+              financialColors.cashIn.withValues(alpha: 0.45),
+              financialColors.cashOut.withValues(alpha: 0.45),
+              t,
+            )!;
+            final cashInTextColor = Color.lerp(
+              financialColors.onCashInContainer,
+              theme.colorScheme.onSurfaceVariant,
+              t,
+            )!;
+            final cashOutTextColor = Color.lerp(
+              theme.colorScheme.onSurfaceVariant,
+              financialColors.onCashOutContainer,
+              t,
+            )!;
+
+            return Stack(
+              children: [
+                // 1:1 GPU-smooth sliding pill indicator
+                Align(
+                  alignment: Alignment(t * 2 - 1, 0),
+                  child: FractionallySizedBox(
+                    widthFactor: 0.5,
+                    heightFactor: 1.0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: pillBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: pillBorder),
+                      ),
+                    ),
+                  ),
+                ),
+                // Static 2-column tap labels
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelectTab(0),
+                        child: Center(
+                          child: Text(
+                            cashInLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight:
+                                  t < 0.5 ? FontWeight.w700 : FontWeight.w500,
+                              color: cashInTextColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelectTab(1),
+                        child: Center(
+                          child: Text(
+                            cashOutLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight:
+                                  t >= 0.5 ? FontWeight.w700 : FontWeight.w500,
+                              color: cashOutTextColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
